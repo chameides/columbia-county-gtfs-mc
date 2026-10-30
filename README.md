@@ -5,6 +5,9 @@ GTFS feed for [Columbia County Public Transportation](https://publictransportati
 - Hudson-Greenport Shopping Shuttle
 - Hudson-Albany Commuter Shuttle
 - Chatham-Hudson Bus Route
+- Monday Philmont-Greenport Bus
+- Wednesday Ancramdale-Greenport Bus
+- Thursday Livingston-Greenport Bus
 
 The feed is `columbia_county_gtfs.zip`, published at:
 
@@ -29,23 +32,22 @@ Fares use GTFS Fares v2. They follow the 2022 rate sheet (Ed. 1/12/22) unless no
 - Shopping Shuttle: $1.00 each ride
 - Albany Commuter: cash fares between Hudson, Greenport, Columbiaville, Kinderhook, Valatie and Albany. Each stop belongs to one of those areas in `stop_areas.txt`. Stottville and Schodack are not on the rate sheet and have no fare.
 - Chatham-Hudson: $1.00 per boarding since April 1, 2026 (from the June 2025 brochure)
+- Monday, Wednesday and Thursday buses: $2.00 each way ("Southern County and Philmont Bus Route Fares"). The rate sheet does not name the Thursday bus; it is assumed to be the same.
 
 The 10-trip commuter tickets (Hudson $40, Columbiaville $38, Kinderhook $36 to Albany) are not in the feed.
 
-## Not yet modelled
+## Approximations
 
-The Wednesday/Thursday bus is not in the feed. Stops it serves:
+The Monday, Wednesday and Thursday buses come from "County Bus Routes" on the county website. Times marked `timepoint=0` are estimates from OpenStreetMap drive times (OSRM).
 
-- Ancramdale (42.017891, -73.591014)
-- Veterans on S/R 22 (41.953814, -73.509832)
-- Farm Rd. (42.107812, -73.544388)
-- Greenport Area Stores
-- Livingston Trailer Park
-- Whittiers (S/R 66)
-- Dutch Village Trailer Park
+- Monday: all listed times are used. The second "10:20AM - Aldies" (right after CVS/Walgreens at 10:15) looks like a duplicate and is left out. The "City of Hudson Loop" is modelled as Columbia St west to Front St, then Warren St east to 7th St. CVS/Walgreens uses the Fairview Plaza stop. No Price Chopper could be found in Hudson or Greenport, so the "Price Chopper" stop uses the Plaza Diner stop buswhere has at that point in the route.
+- Wednesday: the Ancramdale, Route 22 and Farm Rd pickups come from buswhere's stop locations. The "8:45 to 10:30 drop at Greenport area stores" window is modelled as drop-off only stops at Fairview Plaza, ShopRite and Walmart, timed by drive time from Farm Rd. The 1:15 PM return picks up at Walmart, ShopRite and Fairview Plaza and drops off at the morning stops.
+- Thursday: Livingston Trailer Park is taken to be Livingston Mobile Home Park, 649 County Route 19. Dutch Village is at 440 Route 66. Whittiers (S/R 66) is left out because its location is unknown. The 10:50 return to Greenport Manor also serves Dutch Village.
+- Wednesday and Thursday 10:30 Hudson loop: Hudson AMTRAK, Providence Hall (N 2nd & Columbia), Warren St, Green St, then Fairview Plaza ("Route 9 malls" and the Wednesday lunch stop).
 
 Open questions:
 
+- Where is Whittiers (S/R 66)?
 - Which buses run on holidays? The feed currently removes all service on US federal holidays and Easter.
 - GPS from October 2026 has the Albany Commuter C (AM) southbound running 5 to 13 minutes early and B (PM) southbound 7 to 10 minutes late. The feed keeps the published times.
 
