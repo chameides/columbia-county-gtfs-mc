@@ -24,11 +24,11 @@ Every change to the ZIP is checked by the [MobilityData GTFS validator](https://
 
 ## Fares
 
-Fares use GTFS Fares v2 and follow the 2022 rate sheet (Ed. 1/12/22):
+Fares use GTFS Fares v2. They follow the 2022 rate sheet (Ed. 1/12/22) unless noted:
 
 - Shopping Shuttle: $1.00 each ride
 - Albany Commuter: cash fares between Hudson, Greenport, Columbiaville, Kinderhook, Valatie and Albany. Each stop belongs to one of those areas in `stop_areas.txt`. Stottville and Schodack are not on the rate sheet and have no fare.
-- Chatham-Hudson: free
+- Chatham-Hudson: $1.00 per boarding since April 1, 2026 (from the June 2025 brochure)
 
 The 10-trip commuter tickets (Hudson $40, Columbiaville $38, Kinderhook $36 to Albany) are not in the feed.
 
@@ -47,7 +47,13 @@ The Wednesday/Thursday bus is not in the feed. Stops it serves:
 Open questions:
 
 - Which buses run on holidays? The feed currently removes all service on US federal holidays and Easter.
-- Chatham-Hudson trip 2 has odd timing between 45 Dardess Drive and State Route 66. The State Route 66 time has 2 minutes added.
+- GPS from October 2026 has the Albany Commuter C (AM) southbound running 5 to 13 minutes early and B (PM) southbound 7 to 10 minutes late. The feed keeps the published times.
+
+## Sources
+
+- Shopping Shuttle: brochure effective March 9, 2023
+- Hudson-Albany Commuter Shuttle: brochure effective May 20, 2019. Southbound in Hudson, the feed uses the N 7th & Columbia and N 3rd & Columbia stops; the brochure lists 7th & Warren and 3rd & Warren.
+- Chatham-Hudson: brochure effective June 2025. 5th & Warren and Columbia Memorial Health are not in the brochure, so their times are estimated (`timepoint=0`).
 
 ## Contact
 
