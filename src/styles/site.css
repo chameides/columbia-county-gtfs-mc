@@ -291,6 +291,8 @@ article.route header p:last-child {
 /* Running-trip marker: drawn as a positioned pseudo-element so it paints over the row borders */
 .timetable :is(td, thead th).live {
   position: relative;
+  /* Keep the positioned cell's background off the collapsed row borders */
+  background-clip: padding-box;
 }
 .timetable :is(td, thead th).live::before {
   content: "";
