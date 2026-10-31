@@ -20,7 +20,9 @@ const Name = Astro.url.pathname.replace(/\/?$/, "/") === base ? "h1" : "p";
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
   <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`}>
 </head>
 <body>
   <header class="site-header">
