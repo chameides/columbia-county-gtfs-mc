@@ -1,0 +1,43 @@
+---
+// Back panel: contacts, other services and the Title VI notice
+const { feed } = Astro.props;
+const { agency, attributions } = feed;
+const johnston = attributions.find((a) => a.attribution_id === "JOHNSTON");
+const propark = attributions.find((a) => a.attribution_id === "PROPARK");
+---
+<section class="panel">
+  <h2>Contact</h2>
+  <dl class="contact">
+    <dt>{agency.agency_name}</dt>
+    <dd>{agency.agency_phone}<br>{agency.agency_email}</dd>
+    {johnston && <>
+      <dt>Johnston Transportation, operator</dt>
+      <dd>{johnston.attribution_phone}<br>PO Box 867, 165 Main Street, Philmont, NY 12565</dd>
+    </>}
+    {propark && <>
+      <dt>ProPark Mobility, Shopping Shuttle extended hours</dt>
+      <dd>{propark.attribution_phone}<br>PO Box 635, Hudson, NY 12534</dd>
+    </>}
+  </dl>
+
+  <h2>Other services</h2>
+  <dl class="contact">
+    <dt>Senior Transportation (age 60+)</dt>
+    <dd>Office for the Aging, 518-567-3677</dd>
+    <dt>CARTS medical transportation</dt>
+    <dd>The Healthcare Consortium, 518-822-8020</dd>
+    <dt>711 Teal Route (Catskill to Hudson)</dt>
+    <dd>greenecountytransit.com</dd>
+  </dl>
+
+  <h2>Title VI</h2>
+  <p class="small">
+    Columbia County Public Transportation is committed to providing non-discriminatory service to ensure that no person is
+    excluded from participation in, or denied the benefits of, or be subjected to discrimination in the receipt of its
+    services on the basis of race, color, or national origin as protected by Title VI of the Civil Rights Act of 1964
+    ("Title VI"). To file a complaint with Columbia County: transport.titlevicomplaint.columbiacountyny.com. You may also
+    contact the Federal Transit Administration: Office of Civil Rights, Attention Title VI Program Coordinator, East
+    Building, 5th Floor - TCR, 1200 New Jersey Ave., SE, Washington, DC 20590.
+  </p>
+  <p class="attribution">Maps: OpenFreeMap, &copy; OpenMapTiles, &copy; OpenStreetMap contributors</p>
+</section>

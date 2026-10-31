@@ -25,6 +25,27 @@ Apps and live trackers download it from that URL, so keep the file name and loca
 
 Every change to the ZIP is checked by the [MobilityData GTFS validator](https://github.com/MobilityData/gtfs-validator). The result is in the repository's Actions tab, and the run fails if the feed has errors.
 
+## Website
+
+The site at https://columbia-county-ny-transit.github.io/gtfs-generator/ is built from `columbia_county_gtfs.zip` with [Astro](https://astro.build) and [Pico CSS](https://picocss.com), and redeploys on every push to `main`.
+
+- From the feed: routes, colors, descriptions, timetables, approximate times (`timepoint=0`), fares, holidays (dates removed from every service in `calendar_dates.txt`, named with [date-holidays](https://github.com/commenthol/date-holidays)), the agency phone and email, operators (`attributions.txt`) and the route maps (`shapes.txt`)
+- Live data: service alerts, bus locations and delays come from https://rt.gtfs.zone/columbia-county/ (GTFS Realtime). To post a notice on the site, publish a service alert there
+- Other text: the home page is `src/pages/index.astro`, the header and footer (Title VI, Transportation Plan) are `src/layouts/Base.astro`, per-route rider notes are `src/lib/notes.js` and the passenger policies page is `src/pages/passenger-policies.astro`
+
+### Printable brochure
+
+`pnpm build` also prints `dist/brochure.pdf`: three trifolds (Shopping Shuttle; Albany Commuter and Chatham-Hudson; Monday, Wednesday and Thursday buses), each two letter-size landscape pages for double-sided printing. It uses the same feed data as the site. While `pnpm start` is running, the PDF is rendered on request at `/gtfs-generator/brochure.pdf` (this takes a few seconds). The layout is `src/pages/brochure.astro`, `src/components/brochure/` and `src/styles/brochure.css`. `pnpm brochure` reprints it from an existing build.
+
+It is printed with headless Chrome via puppeteer-core. If Chrome isn't found, set `CHROME_PATH`. The maps load tiles from OpenFreeMap, so the build needs network access. The build warns when a panel's content doesn't fit.
+
+Local development needs pnpm 10.14 or newer. pnpm downloads the Node version set in `package.json` (`devEngines`) on install:
+
+```sh
+pnpm install
+pnpm start
+```
+
 ## Fares
 
 Fares use GTFS Fares v2. They follow the 2022 rate sheet (Ed. 1/12/22) unless noted:

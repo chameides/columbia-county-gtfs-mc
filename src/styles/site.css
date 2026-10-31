@@ -1,0 +1,520 @@
+/* Theme: mostly white, black text, dark blue accents (from the original county site) */
+[data-theme="light"],
+:root:not([data-theme="dark"]) {
+  --blue: #1c4587;
+  --blue-dark: #142f5c;
+  --link: #1155cc;
+  --ink: #1b1b1b;
+  --grey-band: #f4f5f7;
+  --grey-line: #dcdfe4;
+  --muted: #5a6070;
+  --live: #1b7f3b;
+  --late: #b3261e;
+
+  --pico-font-family: "Lato", Arial, Helvetica, sans-serif;
+  --pico-font-size: 100%;
+  --pico-line-height: 1.55;
+  --pico-background-color: #fff;
+  --pico-color: var(--ink);
+  --pico-h1-color: var(--ink);
+  --pico-h2-color: var(--blue);
+  --pico-h3-color: var(--ink);
+  --pico-muted-color: var(--muted);
+  --pico-muted-border-color: var(--grey-line);
+  --pico-primary: var(--link);
+  --pico-primary-hover: var(--blue-dark);
+  --pico-primary-underline: rgb(17 85 204 / 0.4);
+  --pico-primary-background: var(--blue);
+  --pico-primary-border: var(--blue);
+  --pico-primary-hover-background: var(--blue-dark);
+  --pico-primary-hover-border: var(--blue-dark);
+  --pico-primary-focus: rgb(28 69 135 / 0.3);
+  --pico-card-background-color: #fff;
+  --pico-card-sectioning-background-color: var(--grey-band);
+  --pico-card-box-shadow: none;
+  --pico-table-row-stripped-background-color: var(--grey-band);
+  --pico-border-radius: 0.375rem;
+  --pico-typography-spacing-vertical: 0.9rem;
+}
+
+body {
+  background: #fff;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+}
+h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+}
+h2::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.4rem;
+  background: var(--blue);
+}
+h3 {
+  font-size: 1.15rem;
+}
+.muted {
+  color: var(--muted);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Header */
+.site-header {
+  border-bottom: 4px solid var(--blue);
+}
+.site-header .container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.75rem;
+}
+body > header,
+body > main,
+body > footer {
+  padding-block: 0;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  text-decoration: none;
+}
+.brand img {
+  display: block;
+  height: 4.5rem;
+  width: auto;
+}
+.brand-name {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--blue);
+}
+
+/* Page sections */
+main > section,
+main > .two-col {
+  padding-block: 2.5rem;
+}
+.band {
+  background: var(--grey-band);
+  border-block: 1px solid var(--grey-line);
+}
+.intro {
+  padding-block: 2rem;
+}
+.eyebrow {
+  margin: 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.lead {
+  font-size: 1.25rem;
+  max-width: 40rem;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-block: 1.5rem 0.5rem;
+}
+.actions [role="button"] {
+  font-weight: 700;
+}
+.two-col {
+  display: grid;
+  gap: 0 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+}
+.two-col > * {
+  min-width: 0;
+}
+.info-grid {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+}
+.info-grid article {
+  margin: 0;
+  border: 1px solid var(--grey-line);
+}
+.info-grid article h3 {
+  color: var(--blue);
+}
+.info-grid article > :last-child {
+  margin-bottom: 0;
+}
+address {
+  font-style: normal;
+}
+
+/* Route cards */
+.badge {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 0.35em;
+  background: var(--route);
+  color: var(--route-text);
+  font-size: 0.8em;
+  font-weight: 700;
+  vertical-align: 0.1em;
+}
+article.route {
+  margin-block: 0 1.5rem;
+  border: 1px solid var(--grey-line);
+  border-top: 6px solid var(--route, var(--blue));
+}
+article.route > header {
+  margin: calc(var(--pico-block-spacing-vertical) * -1) calc(var(--pico-block-spacing-horizontal) * -1) 1rem;
+  padding: var(--pico-block-spacing-vertical) var(--pico-block-spacing-horizontal) 0.25rem;
+  background: #fff;
+  border-bottom: 0;
+}
+article.route h3 {
+  font-size: 1.35rem;
+  margin-bottom: 0.25rem;
+}
+.route-service {
+  margin-bottom: 0.5rem;
+  color: var(--blue);
+  font-weight: 700;
+}
+.route-note {
+  padding-left: 0.75rem;
+  border-left: 3px solid var(--route, var(--blue));
+}
+article.route header p:last-child {
+  margin-bottom: 0;
+}
+.route-map {
+  height: 18rem;
+  margin-bottom: 1rem;
+  border-radius: var(--pico-border-radius);
+  overflow: hidden;
+  background: var(--grey-band);
+}
+.schedule {
+  border-bottom: 1px solid var(--grey-line);
+  margin-bottom: 0.75rem;
+}
+.schedule h4 {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+  color: var(--blue);
+}
+.legend {
+  margin: 0;
+  color: var(--muted);
+}
+
+/* Timetables */
+.table-scroll {
+  position: relative;
+  overflow-x: auto;
+  max-width: 100%;
+}
+.timetable {
+  margin-bottom: 1rem;
+}
+.timetable figcaption {
+  font-weight: 700;
+  padding-bottom: 0.25rem;
+}
+.timetable table {
+  font-size: 0.875rem;
+  margin-bottom: 0;
+}
+.timetable th,
+.timetable td {
+  padding: 0.35rem 0.6rem;
+  white-space: nowrap;
+}
+.timetable thead th {
+  border-bottom: 2px solid var(--blue);
+}
+.timetable tbody th {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  background: #fff;
+  white-space: normal;
+  min-width: 10rem;
+  font-weight: 700;
+}
+.timetable tbody tr:nth-child(odd) th {
+  background: var(--grey-band);
+}
+.timetable td.approx .sched {
+  color: var(--muted);
+}
+.timetable td.empty {
+  color: var(--grey-line);
+  text-align: center;
+}
+.timetable .note,
+.timetable .rt {
+  display: block;
+  font-size: 0.75rem;
+}
+.timetable .note {
+  color: var(--muted);
+}
+.legs > * {
+  min-width: 0;
+}
+.legs {
+  display: grid;
+  gap: 0 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+}
+
+/* Realtime */
+/* Running-trip marker: drawn as a positioned pseudo-element so it paints over the row borders */
+.timetable :is(td, thead th).live {
+  position: relative;
+}
+.timetable :is(td, thead th).live::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  left: 0;
+  width: 3px;
+  background: color-mix(in srgb, var(--live) 55%, transparent);
+  pointer-events: none;
+}
+.timetable figure.live {
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--live) 55%, transparent);
+}
+.timetable .rt {
+  font-weight: 700;
+  color: var(--live);
+}
+.timetable .rt[data-state="late"],
+.timetable .rt[data-state="skipped"] {
+  color: var(--late);
+}
+.timetable .canceled .sched {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.rt-status {
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--pico-border-radius);
+  background: color-mix(in srgb, var(--live) 12%, transparent);
+}
+.live-dot {
+  font-weight: 700;
+  color: var(--live);
+}
+.live-dot::before {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 0.6em;
+  margin-right: 0.35em;
+  border-radius: 50%;
+  background: var(--live);
+  animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot::before {
+    animation: none;
+  }
+}
+.rt-alerts .alert {
+  margin-block: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-left: 5px solid var(--blue);
+  border-radius: var(--pico-border-radius);
+  background: var(--grey-band);
+}
+.rt-alerts .alert[data-severity="WARNING"],
+.rt-alerts .alert[data-severity="SEVERE"] {
+  border-left-color: var(--late);
+}
+.rt-alerts .alert p {
+  margin: 0.25rem 0;
+  white-space: pre-line;
+}
+.vehicle-marker {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+}
+.vehicle-marker .dot {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: var(--route);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.3);
+}
+.vehicle-marker .arrow {
+  display: none;
+  position: absolute;
+  inset: -7px;
+  transform: rotate(var(--bearing));
+}
+.vehicle-marker.has-bearing .arrow {
+  display: block;
+}
+.vehicle-marker .arrow::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  border: 6px solid transparent;
+  border-top: 0;
+  border-bottom: 8px solid var(--route);
+}
+.maplibregl-popup-content {
+  color: #222;
+}
+
+/* Fares and holidays */
+.fare-list {
+  padding: 0;
+}
+.fare-list li {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--grey-line);
+}
+.fare-list small {
+  display: block;
+  color: var(--muted);
+}
+.fare-list strong {
+  font-size: 1.3rem;
+  color: var(--blue);
+}
+.fare-table {
+  font-size: 0.95rem;
+}
+.holidays {
+  padding: 0;
+}
+.holidays li {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--grey-line);
+}
+.holidays time {
+  color: var(--muted);
+}
+
+/* Footer */
+body > footer.site-footer {
+  margin-top: 0;
+  padding-block: 2.5rem 1.5rem;
+  background: var(--blue);
+  --pico-color: #fff;
+  --pico-h2-color: #fff;
+  color: #fff;
+}
+.site-footer h2 {
+  font-size: 1.25rem;
+  color: #fff;
+}
+.site-footer h2::after {
+  background: #fff;
+}
+.site-footer a {
+  color: #fff;
+  text-decoration-color: rgb(255 255 255 / 0.5);
+}
+.footer-grid {
+  display: grid;
+  gap: 0 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.footer-meta {
+  margin: 1.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(255 255 255 / 0.3);
+  color: rgb(255 255 255 / 0.85);
+}
+
+/* Passenger policies page */
+.policy {
+  max-width: 48rem;
+  padding-block: 2.5rem;
+}
+.policy h2 {
+  margin-top: 2.5rem;
+}
+.policy h3 {
+  margin-top: 1.5rem;
+  color: var(--blue);
+}
+.policy .toc {
+  padding: 1rem 1.25rem;
+  background: var(--grey-band);
+  border: 1px solid var(--grey-line);
+  border-radius: var(--pico-border-radius);
+}
+.policy .toc ol {
+  display: block;
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+  columns: 2 14rem;
+}
+.policy .toc li {
+  display: list-item;
+  padding: 0.15rem 0;
+  margin: 0;
+}
+.policy .toc a {
+  margin: 0;
+  padding: 0;
+}
+.policy li {
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 576px) {
+  .brand img {
+    height: 3.25rem;
+  }
+  .brand-name {
+    font-size: 1.2rem;
+  }
+  .route-map {
+    height: 14rem;
+  }
+}

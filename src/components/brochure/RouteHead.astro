@@ -1,0 +1,16 @@
+---
+// Route title bar, service days, fare, description and a static map
+const { route, note, mapHeight = "1.5in", map = true } = Astro.props;
+const amounts = (route.fares?.pairs ?? []).map((p) => p.amount).sort((x, y) => x.slice(1) - y.slice(1));
+const fare = route.fares?.flat ? `${route.fares.flat} per ride` : amounts.length ? `${amounts[0]} to ${amounts.at(-1)}` : "";
+const data = JSON.stringify({ color: route.color, geojson: route.geojson });
+---
+<div class="route-head" style={`--route: ${route.color}; --route-text: ${route.textColor}`}>
+  <h2 class="route-name">{route.name}</h2>
+  <p class="route-service">{route.service}{fare && <> | Fare {fare}</>}</p>
+  <p class="route-desc">{route.description}</p>
+  {note && <p class="route-note">{note}</p>}
+  {map && (
+    <div class="route-map" style={`height: ${mapHeight}`} data-map={data}></div>
+  )}
+</div>

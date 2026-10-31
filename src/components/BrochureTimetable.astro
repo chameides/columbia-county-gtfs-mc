@@ -1,0 +1,61 @@
+---
+// Print timetable: a grid table split into chunks of at most maxTrips trips, or one leg of a day route.
+// Times drop AM/PM; PM times are bold.
+const { table, leg, caption, maxTrips = 6 } = Astro.props;
+
+const compact = (cell) => (cell.approx ? "~" : "") + cell.text.replace(/ (AM|PM)/g, "");
+const isPm = (cell) => / PM$/.test(cell.text);
+const mark = (cell) => (cell.dropOffOnly ? "D" : cell.pickupOnly ? "P" : "");
+
+const chunks = [];
+if (table) {
+  for (let start = 0; start < table.trips.length; start += maxTrips) {
+    const idx = table.trips.map((_, i) => i).slice(start, start + maxTrips);
+    chunks.push({
+      trips: idx.map((i) => table.trips[i]),
+      rows: table.rows
+        .map((row) => ({ name: row.name, cells: idx.map((i) => row.cells[i]) }))
+        .filter((row) => row.cells.some(Boolean)),
+    });
+  }
+}
+---
+{table && chunks.map((chunk, n) => (
+  <table class="tt">
+    {caption && n === 0 && <caption>{caption}</caption>}
+    <thead>
+      <tr>
+        <th scope="col" class="tt-stop">Stop</th>
+        {chunk.trips.map((trip) => <th scope="col" class="tt-time">{trip.via ? `via ${trip.via}` : ""}</th>)}
+      </tr>
+    </thead>
+    <tbody>
+      {chunk.rows.map((row) => (
+        <tr>
+          <th scope="row" class="tt-stop">{row.name}</th>
+          {row.cells.map((cell) =>
+            cell ? (
+              <td class:list={["tt-time", { pm: isPm(cell) }]}>{compact(cell)}{mark(cell) && <sup>{mark(cell)}</sup>}</td>
+            ) : (
+              <td class="tt-time tt-empty">-</td>
+            ),
+          )}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+))}
+
+{leg && (
+  <table class="tt tt-leg">
+    <caption>{caption}</caption>
+    <tbody>
+      {leg.stops.map((cell) => (
+        <tr>
+          <th scope="row" class="tt-stop">{cell.name}</th>
+          <td class:list={["tt-time", { pm: isPm(cell) }]}>{compact(cell)}{mark(cell) && <sup>{mark(cell)}</sup>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+)}

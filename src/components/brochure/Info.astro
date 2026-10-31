@@ -1,0 +1,44 @@
+---
+// General rider information: fares, holidays, route deviation and riding tips
+const { feed, siteUrl } = Astro.props;
+const { agency, networks, holidays, attributions } = feed;
+const propark = attributions.find((a) => a.attribution_id === "PROPARK");
+const fareRange = (pairs) => {
+  const amounts = pairs.map((p) => p.amount).sort((x, y) => x.slice(1) - y.slice(1));
+  return `${amounts[0]} to ${amounts.at(-1)} by distance`;
+};
+---
+<section class="panel">
+  <h2>Fares</h2>
+  <ul class="fare-list">
+    {networks.filter((n) => n.fares).map((n) => (
+      <li><span>{n.name}</span><strong>{n.fares.flat ?? fareRange(n.fares.pairs)}</strong></li>
+    ))}
+  </ul>
+  <p class="small">
+    Children under age 5 ride free when accompanied by an adult. Drivers cannot make change: if you pay more than the fare,
+    you get a change card for future rides.
+  </p>
+
+  <h2>Pick-up off the route</h2>
+  <p>
+    Buses will deviate up to 3/4 mile off the route to pick up riders who cannot get to a scheduled pick-up. Call
+    <strong>{agency.agency_phone}</strong> by 4 PM the day prior to the ride.
+    {propark && <>During Shopping Shuttle extended hours (after 2:55 PM and Sunday), call ProPark Mobility at <strong>{propark.attribution_phone}</strong>.</>}
+  </p>
+
+  <h2>Riding the bus</h2>
+  <ul class="bullets">
+    <li>Arrive at the bus stop 5 minutes before the scheduled time and signal the driver.</li>
+    <li>Times are approximate. Buses may be a few minutes early or late depending on traffic and weather.</li>
+    <li>Bags, collapsed strollers and grocery carts must fit on your lap or under the seat.</li>
+    <li>No eating, drinking or smoking on the bus.</li>
+    <li>Passenger policies: {siteUrl}/passenger-policies</li>
+  </ul>
+
+  <h2>Holidays: no service</h2>
+  <ul class="holiday-list">
+    {holidays.map((h) => <li><span>{h.name}</span><span>{h.short}</span></li>)}
+  </ul>
+  <p class="small">Snow delays and other alerts by text or email: sign up at alert.ny.gov</p>
+</section>

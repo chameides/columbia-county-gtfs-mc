@@ -1,0 +1,231 @@
+---
+import Base from "../layouts/Base.astro";
+import RouteCard from "../components/RouteCard.astro";
+import { loadFeed } from "../lib/gtfs.js";
+import { routeNotes } from "../lib/notes.js";
+
+const { agency, routes, holidays, networks, attributions } = loadFeed();
+const tel = (phone) => `tel:+1${phone.replace(/\D/g, "")}`;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+// Mailing addresses per attribution_id
+const addresses = {
+  JOHNSTON: ["PO Box 867", "165 Main Street", "Philmont, NY 12565"],
+  PROPARK: ["PO Box 635", "Hudson, NY 12534"],
+};
+const operators = attributions
+  .filter((a) => a.is_operator === "1")
+  .map((a) => {
+    const [, name, detail] = a.organization_name.match(/^(.*?)(?: \((.*)\))?$/);
+    return {
+      name,
+      role: detail ? `Operator for ${detail}` : "Operator of Columbia County Public Transportation routes",
+      phone: a.attribution_phone,
+      address: addresses[a.attribution_id] ?? [],
+    };
+  });
+const propark = attributions.find((a) => a.attribution_id === "PROPARK");
+---
+<Base
+  title="Columbia County Public Transportation"
+  description="Bus routes, schedules, fares and live bus locations for Columbia County Public Transportation in New York: Shopping Shuttle, Albany Commuter, Chatham-Hudson and County Bus routes."
+>
+  <main>
+    <section class="intro">
+      <div class="container">
+        <p class="lead">Take Public Transportation to travel to shopping areas, County services, and Albany.</p>
+        <div class="actions">
+          <a role="button" href={tel(agency.agency_phone)}>Call {agency.agency_phone}</a>
+        </div>
+        <div id="rt-alerts-global" class="rt-alerts" hidden></div>
+      </div>
+    </section>
+
+    <section id="routes" class="band">
+      <div class="container">
+        <h2>Routes and schedules</h2>
+        <p class="muted">
+          Schedules and fares are subject to change. Buses may be a few minutes early or late depending on traffic and/or weather.
+        </p>
+        <p><a href={`${base}brochure.pdf`} target="_blank" rel="noopener">Download the printable brochure (PDF)</a> with every route's map and timetable.</p>
+
+        {routes.map((route) => <RouteCard route={route} note={routeNotes[route.id]} />)}
+
+        <article class="route">
+          <header>
+            <h3>After-School</h3>
+            <p class="route-service">Monday to Friday</p>
+            <p>Hudson, Greenport, Stottville, and Claverack</p>
+          </header>
+          <p>
+            From Hudson City Schools, take a bus to after-school programs in Hudson. After the program, take the after-school
+            bus home. The after-school programs include Greater Hudson Promise Neighborhood, Hudson Bluehawk Nation After School
+            Program, Hudson Youth Center, Kite's Nest, and Perfect 10.
+          </p>
+          <p><strong>Sign up through the participating after-school program organization.</strong></p>
+        </article>
+      </div>
+    </section>
+
+    <div class="container two-col">
+      <section id="fares">
+        <h2>Fares</h2>
+        <ul class="fare-list">
+          {networks.filter((n) => n.fares?.flat).map((n) => (
+            <li>
+              <span>{n.name}{n.routes.length > 1 && <small>{n.routes.join(", ")}</small>}</span>
+              <strong>{n.fares.flat}</strong>
+            </li>
+          ))}
+        </ul>
+        {networks.filter((n) => n.fares?.pairs.length).map((n) => (
+          <>
+            <h3>{n.name}</h3>
+            <div class="table-scroll">
+              <table class="striped fare-table">
+                <thead><tr><th scope="col">Between</th><th scope="col">And</th><th scope="col">One way</th></tr></thead>
+                <tbody>
+                  {n.fares.pairs.map((p) => <tr><td>{p.from}</td><td>{p.to}</td><td>{p.amount}</td></tr>)}
+                </tbody>
+              </table>
+            </div>
+            <p><strong>10-trip tickets:</strong> Hudson to Albany $40.00, Columbiaville to Albany $38.00, Kinderhook to Albany $36.00</p>
+          </>
+        ))}
+        <ul>
+          <li>Children under age 5 ride free when accompanied by an adult.</li>
+          <li>Drivers cannot make change. If you pay more than the fare, you get a change card for future rides.</li>
+        </ul>
+      </section>
+
+      <section id="holidays">
+        <h2>Holidays: no service</h2>
+        <p>There is no public transportation on County holidays.</p>
+        <ul class="holidays">
+          {holidays.map((h) => (
+            <li>
+              {h.name && <strong>{h.name}</strong>}
+              <time datetime={h.iso}>{h.label}</time>
+            </li>
+          ))}
+        </ul>
+        <p class="muted">
+          <small>County offices are closed the day after Thanksgiving, but Public Transportation runs on a regular schedule.</small>
+        </p>
+      </section>
+    </div>
+
+    <section id="riding" class="band">
+      <div class="container">
+        <h2>Riding the bus</h2>
+        <div class="info-grid">
+          <article>
+            <h3>Pick-up off the route</h3>
+            <p>
+              Columbia County Public Transportation will deviate up to 3/4 mile off the route to pick up those individuals who
+              cannot get to a scheduled pick-up. For information and reservations, please call by 4 PM the day prior to the
+              ride at <a href={tel(agency.agency_phone)}>{agency.agency_phone}</a>.
+            </p>
+            {propark && (
+              <p>
+                During Shopping Shuttle extended hours (after 2:55 PM and Sunday), call ProPark Mobility by 4 PM the day prior
+                at <a href={tel(propark.attribution_phone)}>{propark.attribution_phone}</a>.
+              </p>
+            )}
+          </article>
+          <article>
+            <h3>Passenger policies</h3>
+            <p>
+              Columbia County Transit recognizes its obligation to transport the public in a safe and efficient manner, and to
+              provide a pleasant and clean atmosphere in which to ride. Accordingly, Columbia County Transit has put into effect
+              passenger behavior guidelines.
+            </p>
+            <p><a href={`${base}passenger-policies/`}>Read the passenger policies</a> (updated January 2026)</p>
+          </article>
+          <article>
+            <h3>Transportation alerts</h3>
+            <p>
+              Get timely updates about snow delays and other transportation alerts. Sign up for the alerts by text or email at
+              <a href="https://alert.ny.gov/" target="_blank" rel="noopener">alert.ny.gov</a>.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="other" class="container">
+      <h2>Other transportation services</h2>
+      <div class="info-grid">
+        <article>
+          <h3>Senior Transportation</h3>
+          <p>
+            Provided by the Columbia County Office for the Aging (age 60+). Seniors aged 60 and over who are unable to drive,
+            have no means of travel or are restricted from driving due to medical reasons can make a scheduled appointment
+            for pickup.
+          </p>
+          <p>
+            To schedule a pickup, call <a href={tel("518-567-3677")}>518-567-3677</a>. Please leave a message with your phone
+            number, name, and the details of the ride needed.
+          </p>
+        </article>
+        <article>
+          <h3>CARTS</h3>
+          <p>
+            The Children and Adults Rural Transportation Service provides free door-to-door, non-emergency medical
+            transportation to Columbia County residents, 8:00 AM to 4:00 PM, Monday to Friday, excluding holidays.
+          </p>
+          <p>
+            The Healthcare Consortium, 325 Columbia Street, Hudson, New York 12534,
+            <a href={tel("518-822-8020")}>518-822-8020</a>.
+            <a href="http://www.columbiahealthnet.org/programs/medical-transportation/" target="_blank" rel="noopener">Learn more</a>
+          </p>
+        </article>
+        <article>
+          <h3>711 Teal Route</h3>
+          <p>Catskill, Columbia-Greene, and Hudson. Monday to Friday, eight runs a day.</p>
+          <p><a href="https://www.greenecountytransit.com/Routes-Schedules/Route-711-Teal" target="_blank" rel="noopener">Learn more</a></p>
+        </article>
+        <article>
+          <h3>Summer Youth Bus</h3>
+          <p>
+            Free transportation, Monday to Friday, for youth to and from summer programs. The bus makes stops in Philmont,
+            Stottville, Greenport, Claverack, and Hudson. The summer programs include Oakdale, Kite's Nest, Hudson Area
+            Library, Perfect Ten, and Promise Neighborhood.
+          </p>
+          <p>Sign up through the participating summer program organization.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="band">
+      <div class="container">
+        <h2>Contact</h2>
+        <div class="info-grid">
+          <article>
+            <h3>{agency.agency_name}</h3>
+            <p>Information on routes, fares, and services</p>
+            <p>
+              <a href={tel(agency.agency_phone)}>{agency.agency_phone}</a><br>
+              {agency.agency_email && <a href={`mailto:${agency.agency_email}`}>{agency.agency_email}</a>}
+            </p>
+          </article>
+          {operators.map((o) => (
+            <article>
+              <h3>{o.name}</h3>
+              <p>{o.role}</p>
+              <p>
+                {o.phone && <a href={tel(o.phone)}>{o.phone}</a>}
+                {o.address.map((line) => <><br>{line}</>)}
+              </p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import "../scripts/map.js";
+    import "../scripts/realtime.js";
+  </script>
+</Base>

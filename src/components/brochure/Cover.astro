@@ -1,0 +1,21 @@
+---
+// Front cover of one trifold: logo, the routes inside, phone and website
+const { feed, routes, siteUrl } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+---
+<section class="panel cover">
+  <img class="logo" src={`${base}logo.svg`} alt="Columbia County Public Transportation">
+  <p class="cover-kicker">Bus schedules</p>
+  <ul class="cover-routes">
+    {routes.map((r) => (
+      <li style={`--route: ${r.color}; --route-text: ${r.textColor}`}>
+        <strong>{r.name}</strong>
+        <span>{r.service}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="cover-call">For information and reservations call</p>
+  <p class="phone">{feed.agency.agency_phone}</p>
+  <p class="web">Schedules, live bus times and alerts:<br><strong>{siteUrl}</strong></p>
+  <p class="updated">Schedules as of {feed.today}. Schedules and fares are subject to change.</p>
+</section>
