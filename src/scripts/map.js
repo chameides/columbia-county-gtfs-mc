@@ -1,3 +1,5 @@
+import { STYLE, addRouteLayers, allCoords, buildInsets, findClusters, markClusters, routeBounds } from "./route-layers.js";
+
 // MapLibre and its CSS load on demand, when the first map comes near the viewport
 let maplibregl;
 const loadMapLibre = () =>
@@ -11,7 +13,7 @@ const loadMapLibre = () =>
     maplibregl = lib;
   });
 
-const STYLE = "https://tiles.openfreemap.org/styles/positron";
+const SIZE = { radius: 8, stroke: 2, text: 10, line: 4, lineOpacity: 0.85 };
 
 // Per card: { map, markers: Map(vehicleId -> Marker), vehicles } once created
 const state = new WeakMap();
@@ -20,19 +22,10 @@ function routeData(card) {
   return JSON.parse(card.querySelector(".route-data").textContent);
 }
 
-function bounds(geojson) {
-  const b = new maplibregl.LngLatBounds();
-  for (const f of geojson.features) {
-    const coords = f.geometry.type === "Point" ? [f.geometry.coordinates] : f.geometry.coordinates;
-    for (const c of coords) b.extend(c);
-  }
-  return b;
-}
-
 function stopPopup(props) {
   const root = document.createElement("div");
   const name = document.createElement("strong");
-  name.textContent = props.name;
+  name.textContent = `${props.num}. ${props.name}`;
   const times = document.createElement("p");
   times.textContent = props.times;
   root.append(name, times);
@@ -83,6 +76,34 @@ export function setVehicles(card, vehicles) {
   drawVehicles(card);
 }
 
+// Adds stop popups and the pointer cursor to a map with route layers
+function stopHandlers(map) {
+  map.on("click", "stops", (e) => {
+    const f = e.features[0];
+    new maplibregl.Popup({ offset: 8 }).setLngLat(f.geometry.coordinates).setDOMContent(stopPopup(f.properties)).addTo(map);
+  });
+  map.on("mouseenter", "stops", () => (map.getCanvas().style.cursor = "pointer"));
+  map.on("mouseleave", "stops", () => (map.getCanvas().style.cursor = ""));
+}
+
+// Zoomed-in maps of stops too close together to read on the main map, shown beside it
+function addInsets(card, map, geojson, color) {
+  const clusters = findClusters(map, geojson, SIZE.radius);
+  if (!clusters.length) return;
+  card.querySelector(".route-maps").classList.add("has-insets");
+  map.resize();
+  map.fitBounds(routeBounds(maplibregl, allCoords(geojson)), { padding: 30, duration: 0 });
+  markClusters(map, geojson, clusters, SIZE.radius);
+  buildInsets(maplibregl, card.querySelector(".route-insets"), {
+    geojson,
+    color,
+    size: SIZE,
+    clusters,
+    mapOptions: { cooperativeGestures: true, attributionControl: false },
+    ready: stopHandlers,
+  });
+}
+
 async function initMap(card) {
   await loadMapLibre();
   const container = card.querySelector(".route-map");
@@ -90,7 +111,7 @@ async function initMap(card) {
   const map = new maplibregl.Map({
     container,
     style: STYLE,
-    bounds: bounds(geojson),
+    bounds: routeBounds(maplibregl, allCoords(geojson)),
     fitBoundsOptions: { padding: 30 },
     cooperativeGestures: true,
     attributionControl: { compact: true },
@@ -98,28 +119,9 @@ async function initMap(card) {
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
 
   map.on("load", () => {
-    map.addSource("route", { type: "geojson", data: geojson });
-    map.addLayer({
-      id: "line",
-      type: "line",
-      source: "route",
-      filter: ["==", ["get", "kind"], "line"],
-      layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": color, "line-width": 4, "line-opacity": 0.85 },
-    });
-    map.addLayer({
-      id: "stops",
-      type: "circle",
-      source: "route",
-      filter: ["==", ["get", "kind"], "stop"],
-      paint: { "circle-radius": 5, "circle-color": "#fff", "circle-stroke-color": color, "circle-stroke-width": 2.5 },
-    });
-    map.on("click", "stops", (e) => {
-      const f = e.features[0];
-      new maplibregl.Popup({ offset: 8 }).setLngLat(f.geometry.coordinates).setDOMContent(stopPopup(f.properties)).addTo(map);
-    });
-    map.on("mouseenter", "stops", () => (map.getCanvas().style.cursor = "pointer"));
-    map.on("mouseleave", "stops", () => (map.getCanvas().style.cursor = ""));
+    addRouteLayers(map, geojson, color, SIZE);
+    stopHandlers(map);
+    map.once("idle", () => addInsets(card, map, geojson, color));
 
     const s = state.get(card) ?? { markers: new Map() };
     Object.assign(s, { map, color });

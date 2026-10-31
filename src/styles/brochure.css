@@ -150,6 +150,47 @@ ul {
   border-radius: 3px;
   overflow: hidden;
 }
+.route-insets {
+  display: flex;
+  gap: 0.05in;
+  margin-bottom: 0.04in;
+}
+/* Insets beside the main map share its height, below their captions */
+.route-maps.insets-beside.has-insets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.05in;
+}
+.insets-beside .route-insets {
+  margin: 0.04in 0 0.02in;
+}
+.insets-beside .route-inset {
+  display: flex;
+  flex-direction: column;
+}
+.insets-beside .route-inset-map {
+  flex: 1;
+  height: auto;
+}
+.route-insets:empty {
+  display: none;
+}
+.route-inset {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.route-inset figcaption {
+  color: var(--route, var(--blue));
+  font-size: 6pt;
+  font-weight: 700;
+}
+.route-inset-map {
+  height: 0.9in;
+  border: 0.5pt solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
 
 /* Timetables */
 .tt {
@@ -185,6 +226,19 @@ ul {
 .tt .tt-stop {
   text-align: left;
   font-weight: 400;
+}
+.tt .stop-num {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-right: 0.03in;
+  border: 0.75pt solid var(--route, var(--blue));
+  border-radius: 0.7em;
+  background: #fff;
+  color: var(--route, var(--blue));
+  font-size: 5.4pt;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
 }
 .tt thead .tt-stop {
   font-weight: 700;

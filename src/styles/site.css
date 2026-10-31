@@ -205,9 +205,50 @@ article.route h3 {
 article.route header p:last-child {
   margin-bottom: 0;
 }
+/* Main map, with inset maps stacked to its right when stops are crowded */
+.route-maps {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.route-maps.has-insets {
+  grid-template-columns: 2fr 1fr;
+}
+/* The main map stretches to the inset column when that is taller */
+.route-maps.has-insets .route-map {
+  height: auto;
+  min-height: 18rem;
+}
+.route-insets {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+.route-maps:not(.has-insets) .route-insets {
+  display: none;
+}
+.route-inset {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+.route-inset figcaption {
+  color: var(--route);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.route-inset-map {
+  flex: 1;
+  min-height: 7rem;
+  border-radius: var(--pico-border-radius);
+  overflow: hidden;
+  background: var(--grey-band);
+}
 .route-map {
   height: 18rem;
-  margin-bottom: 1rem;
   border-radius: var(--pico-border-radius);
   overflow: hidden;
   background: var(--grey-band);
@@ -265,6 +306,25 @@ article.route header p:last-child {
   white-space: normal;
   min-width: 10rem;
   font-weight: 700;
+}
+/* Stop number hangs to the left of the name, so wrapped names stay aligned */
+.timetable tbody th {
+  padding-left: 2.6rem;
+}
+.stop-num {
+  position: absolute;
+  left: 0.6rem;
+  top: 0.3rem;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.2rem;
+  border: 2px solid var(--route);
+  border-radius: 0.75rem;
+  background: #fff;
+  color: var(--route);
+  font-size: 0.75rem;
+  line-height: calc(1.5rem - 4px);
+  text-align: center;
 }
 .timetable tbody tr:nth-child(odd) th {
   background: var(--grey-band);
@@ -521,6 +581,20 @@ body > footer.site-footer {
   }
   .brand-name {
     font-size: 1.2rem;
+  }
+  .route-maps.has-insets {
+    grid-template-columns: 1fr;
+  }
+  .route-maps.has-insets .route-map {
+    height: 14rem;
+    min-height: 0;
+  }
+  .route-insets {
+    flex-direction: row;
+  }
+  .route-inset-map {
+    flex: none;
+    height: 10rem;
   }
   .route-map {
     height: 14rem;
