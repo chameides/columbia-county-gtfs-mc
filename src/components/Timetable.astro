@@ -30,7 +30,7 @@ function cellNote(cell) {
         <tbody>
           {table.rows.map((row) => (
             <tr>
-              <th scope="row">{row.name}</th>
+              <th scope="row"><span class="stop-num" aria-hidden="true">{row.num}</span>{row.name}</th>
               {row.cells.map((cell, i) =>
                 cell ? (
                   <td
@@ -65,7 +65,7 @@ function cellNote(cell) {
           <tbody>
             {leg.stops.map((cell) => (
               <tr>
-                <th scope="row">{cell.name}</th>
+                <th scope="row"><span class="stop-num" aria-hidden="true">{cell.num}</span>{cell.name}</th>
                 <td
                   class:list={["time", { approx: cell.approx }]}
                   data-trip={leg.tripId}

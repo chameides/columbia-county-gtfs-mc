@@ -248,6 +248,14 @@ export function loadFeed() {
       };
     });
 
+    // Numbers stops 1..N in the order they first appear across the route's timetables
+    const stopNum = new Map();
+    const numbered = schedules.flatMap((s) => (s.layout === "grid" ? s.tables.flatMap((t) => t.rows) : s.legs.flatMap((l) => l.stops)));
+    for (const item of numbered) {
+      if (!stopNum.has(item.stopId)) stopNum.set(item.stopId, stopNum.size + 1);
+      item.num = stopNum.get(item.stopId);
+    }
+
     // Days served across all services, and whether holidays are removed from any of them
     const allDays = DAYS.map((d) => trips.some((t) => calendars.get(t.service_id)?.[d] === "1"));
     const exceptHolidays = trips.some((t) => removedDates.has(t.service_id));
@@ -266,12 +274,19 @@ export function loadFeed() {
       });
     }
     const stopTimesAt = groupBy(trips.flatMap((t) => t.stopTimes), "stop_id");
-    for (const [stopId, sts] of stopTimesAt) {
+    const byNum = [...stopTimesAt].sort(([a], [b]) => stopNum.get(a) - stopNum.get(b));
+    for (const [stopId, sts] of byNum) {
       const stop = stops.get(stopId);
       const times = [...new Set(sts.map((st) => toSeconds(st.departure_time)))].sort((a, b) => a - b);
       geojson.features.push({
         type: "Feature",
-        properties: { kind: "stop", id: stopId, name: stop.stop_name, times: times.map(formatSeconds).join(", ") },
+        properties: {
+          kind: "stop",
+          id: stopId,
+          num: stopNum.get(stopId),
+          name: stop.stop_name,
+          times: times.map(formatSeconds).join(", "),
+        },
         geometry: { type: "Point", coordinates: [+stop.stop_lon, +stop.stop_lat] },
       });
     }
