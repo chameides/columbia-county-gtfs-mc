@@ -1,0 +1,16 @@
+---
+// Map of every route plus a list of route links; map.js draws the lines from each route card's data
+const { routes } = Astro.props;
+---
+<div class="overview">
+  <div class="overview-map" role="region" aria-label="Map of all routes"></div>
+  <ul class="overview-legend">
+    {routes.map((route) => (
+      <li style={`--route: ${route.color}; --route-text: ${route.textColor}`}>
+        <a href={`#route-${route.id}`} data-route={route.id}>
+          <span class="badge">{route.shortName}</span> {route.name}
+        </a>
+      </li>
+    ))}
+  </ul>
+</div>

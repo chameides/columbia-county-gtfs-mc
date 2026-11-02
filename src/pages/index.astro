@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import RouteCard from "../components/RouteCard.astro";
+import RoutesOverview from "../components/RoutesOverview.astro";
 import { loadFeed } from "../lib/gtfs.js";
 import { routeNotes } from "../lib/notes.js";
 
@@ -48,6 +49,8 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
           Schedules and fares are subject to change. Buses may be a few minutes early or late depending on traffic and/or weather.
         </p>
         <p><a href={`${base}brochure.pdf`} target="_blank" rel="noopener">Download the printable brochure (PDF)</a> with every route's map and timetable.</p>
+
+        <RoutesOverview routes={routes} />
 
         {routes.map((route) => <RouteCard route={route} note={routeNotes[route.id]} />)}
 

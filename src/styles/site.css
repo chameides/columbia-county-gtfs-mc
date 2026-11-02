@@ -247,6 +247,37 @@ details[open] .rt-flags {
   font-weight: 700;
   color: var(--late);
 }
+/* Map of all routes above the route sections */
+/* Map beside a column of route links; stacked on phones */
+.overview {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.overview-map {
+  height: 30rem;
+  border-radius: var(--pico-border-radius);
+  overflow: hidden;
+  background: var(--grey-band);
+}
+.overview-legend {
+  margin: 0;
+  padding: 0;
+}
+.overview-legend li {
+  list-style: none;
+  margin: 0 0 0.6rem;
+}
+.overview-popup {
+  margin: 0;
+  padding: 0;
+}
+.overview-popup li {
+  list-style: none;
+  margin: 0.15rem 0;
+}
 /* Main map, with inset maps stacked to its right when stops are crowded */
 .route-maps {
   display: grid;
@@ -618,6 +649,12 @@ body > footer.site-footer {
 }
 
 @media (max-width: 576px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+  .overview-map {
+    height: 24rem;
+  }
   .brand img {
     height: 3.25rem;
   }

@@ -1,3 +1,4 @@
+import { openRoute } from "./accordion.js";
 import { STYLE, addRouteLayers, allCoords, buildInsets, findClusters, markClusters, routeBounds } from "./route-layers.js";
 
 // MapLibre and its CSS load on demand, when the first map comes near the viewport
@@ -140,4 +141,110 @@ for (const card of document.querySelectorAll("article.route[data-route]")) {
   };
   details.addEventListener("toggle", open);
   open();
+}
+
+// Overview map of every route's lines; a click opens the route's section, or lists the routes
+// under the pointer when lines overlap
+function routesAt(map, point, pad) {
+  const box = [
+    [point.x - pad, point.y - pad],
+    [point.x + pad, point.y + pad],
+  ];
+  return [...new Set(map.queryRenderedFeatures(box, { layers: ["overview-lines"] }).map((f) => f.properties.route))];
+}
+
+// Links to these routes, each the route's badge from the legend, for a popup
+function routeList(ids) {
+  const ul = document.createElement("ul");
+  ul.className = "overview-popup";
+  for (const id of ids) {
+    const link = document.querySelector(`.overview-legend a[data-route="${CSS.escape(id)}"]`);
+    if (!link) continue;
+    const li = document.createElement("li");
+    li.style.cssText = link.parentElement.style.cssText;
+    const a = document.createElement("a");
+    a.href = link.getAttribute("href");
+    a.title = link.textContent.trim().replace(/\s+/g, " ");
+    a.append(link.querySelector(".badge").cloneNode(true));
+    li.append(a);
+    ul.append(li);
+  }
+  return ul;
+}
+
+async function initOverview(container) {
+  await loadMapLibre();
+  const cards = [...document.querySelectorAll("article.route[data-route]")];
+  // First card's route drawn on top
+  const features = cards.reverse().flatMap((card) => {
+    const { color, geojson } = routeData(card);
+    return geojson.features
+      .filter((f) => f.properties.kind === "line")
+      .map((f) => ({ ...f, properties: { route: card.dataset.route, color } }));
+  });
+  const bounds = routeBounds(maplibregl, features.flatMap((f) => f.geometry.coordinates));
+  const fit = { padding: { top: 30, bottom: 40, left: 30, right: 30 }, duration: 0 };
+  const map = new maplibregl.Map({
+    container,
+    style: STYLE,
+    bounds,
+    fitBoundsOptions: fit,
+    cooperativeGestures: true,
+    attributionControl: { compact: true },
+  });
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+
+  map.on("load", () => {
+    // Refit at the container's final size, which can change after the map is created
+    map.resize();
+    map.fitBounds(bounds, fit);
+    map.addSource("overview", { type: "geojson", data: { type: "FeatureCollection", features } });
+    const layout = { "line-join": "round", "line-cap": "round" };
+    map.addLayer({ id: "overview-casing", type: "line", source: "overview", layout, paint: { "line-color": "#fff", "line-width": 7 } });
+    map.addLayer({
+      id: "overview-lines",
+      type: "line",
+      source: "overview",
+      layout,
+      paint: { "line-color": ["get", "color"], "line-width": 4 },
+    });
+    map.addLayer({
+      id: "overview-hover",
+      type: "line",
+      source: "overview",
+      layout,
+      filter: ["==", ["get", "route"], ""],
+      paint: { "line-color": ["get", "color"], "line-width": 7 },
+    });
+  });
+
+  let popup;
+  map.on("mousemove", (e) => {
+    const ids = routesAt(map, e.point, 4);
+    map.getCanvas().style.cursor = ids.length ? "pointer" : "";
+    map.setFilter("overview-hover", ["in", ["get", "route"], ["literal", ids.slice(0, 1)]]);
+  });
+  map.on("click", (e) => {
+    popup?.remove();
+    const ids = routesAt(map, e.point, 8);
+    if (ids.length === 1) openRoute(ids[0]);
+    else if (ids.length > 1) {
+      const list = routeList(ids);
+      list.addEventListener("click", () => popup.remove());
+      popup = new maplibregl.Popup({ offset: 8, closeButton: false }).setLngLat(e.lngLat).setDOMContent(list).addTo(map);
+    }
+  });
+}
+
+const overview = document.querySelector(".overview-map");
+if (overview) {
+  const seen = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      initOverview(overview);
+    },
+    { rootMargin: "300px" },
+  );
+  seen.observe(overview);
 }

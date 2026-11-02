@@ -16,5 +16,11 @@ function openFromHash() {
   details.open = true;
   details.parentElement.scrollIntoView();
 }
+// Opens and scrolls to a route's section, also when the URL already has its hash
+export function openRoute(id) {
+  if (location.hash === `#route-${id}`) openFromHash();
+  else location.hash = `route-${id}`;
+}
+
 window.addEventListener("hashchange", openFromHash);
 openFromHash();
