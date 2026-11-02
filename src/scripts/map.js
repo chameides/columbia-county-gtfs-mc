@@ -130,15 +130,14 @@ async function initMap(card) {
   });
 }
 
-// Creates each card's map the first time it comes near the viewport
-const observer = new IntersectionObserver(
-  (entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      observer.unobserve(entry.target);
-      initMap(entry.target);
-    }
-  },
-  { rootMargin: "300px" },
-);
-for (const card of document.querySelectorAll("article.route[data-route]")) observer.observe(card);
+// Creates each card's map the first time its section is opened
+for (const card of document.querySelectorAll("article.route[data-route]")) {
+  const details = card.querySelector("details");
+  const open = () => {
+    if (!details.open) return;
+    details.removeEventListener("toggle", open);
+    initMap(card);
+  };
+  details.addEventListener("toggle", open);
+  open();
+}

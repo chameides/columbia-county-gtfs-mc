@@ -51,18 +51,20 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
 
         {routes.map((route) => <RouteCard route={route} note={routeNotes[route.id]} />)}
 
-        <article class="route">
-          <header>
-            <h3>After-School</h3>
-            <p class="route-service">Monday to Friday</p>
-            <p>Hudson, Greenport, Stottville, and Claverack</p>
-          </header>
-          <p>
-            From Hudson City Schools, take a bus to after-school programs in Hudson. After the program, take the after-school
-            bus home. The after-school programs include Greater Hudson Promise Neighborhood, Hudson Bluehawk Nation After School
-            Program, Hudson Youth Center, Kite's Nest, and Perfect 10.
-          </p>
-          <p><strong>Sign up through the participating after-school program organization.</strong></p>
+        <article class="route" id="route-after-school">
+          <details>
+            <summary>
+              <h3>After-School</h3>
+              <p class="route-service">Monday to Friday</p>
+              <p>Hudson, Greenport, Stottville, and Claverack</p>
+            </summary>
+            <p>
+              From Hudson City Schools, take a bus to after-school programs in Hudson. After the program, take the after-school
+              bus home. The after-school programs include Greater Hudson Promise Neighborhood, Hudson Bluehawk Nation After School
+              Program, Hudson Youth Center, Kite's Nest, and Perfect 10.
+            </p>
+            <p><strong>Sign up through the participating after-school program organization.</strong></p>
+          </details>
         </article>
       </div>
     </section>
@@ -225,6 +227,7 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
   </main>
 
   <script>
+    import "../scripts/accordion.js";
     import "../scripts/map.js";
     import "../scripts/realtime.js";
   </script>

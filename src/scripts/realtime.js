@@ -89,6 +89,7 @@ function renderAlerts(feed) {
     const box = card ? card.el.querySelector(".rt-alerts") : document.getElementById("rt-alerts-global");
     box.replaceChildren(...alerts.map(alertElement));
     box.hidden = !alerts.length;
+    if (card) card.el.querySelector(".rt-flag-alert").hidden = !alerts.length;
   }
 }
 
@@ -231,6 +232,7 @@ function renderStatus(running, updatedAt) {
     const el = card.el.querySelector(".rt-status");
     const trips = [...(running.get(card)?.values() ?? [])];
     el.hidden = !trips.length;
+    card.el.querySelector(".rt-flag-live").hidden = !trips.length;
     if (!trips.length) {
       el.textContent = "";
       continue;

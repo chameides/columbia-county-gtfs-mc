@@ -20,26 +20,32 @@ const fare = route.fares?.flat
   data-route={route.id}
   style={`--route: ${route.color}; --route-text: ${route.textColor}`}
 >
-  <header>
-    <h3><span class="badge">{route.shortName}</span> {route.name}</h3>
-    <p class="route-service">{route.service}{fare && <> <span aria-hidden="true">|</span> Fare {fare}</>}</p>
-    <p>{route.description}</p>
-    {note && <p class="route-note">{note}</p>}
-  </header>
+  <details>
+    <summary>
+      <h3><span class="badge">{route.shortName}</span> {route.name}</h3>
+      <p class="route-service">{route.service}{fare && <> <span aria-hidden="true">|</span> Fare {fare}</>}</p>
+      <p>{route.description}</p>
+      {note && <p class="route-note">{note}</p>}
+      <p class="rt-flags">
+        <span class="rt-flag-alert" hidden>Service alert</span>
+        <span class="rt-flag-live live-dot" hidden>Live</span>
+      </p>
+    </summary>
 
-  <div class="rt-alerts" hidden></div>
-  <p class="rt-status" aria-live="polite" hidden></p>
+    <div class="rt-alerts" hidden></div>
+    <p class="rt-status" aria-live="polite" hidden></p>
 
-  <div class="route-body">
-    <RouteMap route={route} />
-    <div class="route-schedules">
-      {route.schedules.map((schedule) => (
-        <section class="schedule">
-          <h4>{schedule.label}</h4>
-          <Timetable schedule={schedule} />
-        </section>
-      ))}
-      {hasApprox && <p class="legend"><small>~ Approximate time</small></p>}
+    <div class="route-body">
+      <RouteMap route={route} />
+      <div class="route-schedules">
+        {route.schedules.map((schedule) => (
+          <section class="schedule">
+            <h4>{schedule.label}</h4>
+            <Timetable schedule={schedule} />
+          </section>
+        ))}
+        {hasApprox && <p class="legend"><small>~ Approximate time</small></p>}
+      </div>
     </div>
-  </div>
+  </details>
 </article>

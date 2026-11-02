@@ -183,11 +183,39 @@ article.route {
   border: 1px solid var(--grey-line);
   border-top: 6px solid var(--route, var(--blue));
 }
-article.route > header {
-  margin: calc(var(--pico-block-spacing-vertical) * -1) calc(var(--pico-block-spacing-horizontal) * -1) 1rem;
-  padding: var(--pico-block-spacing-vertical) var(--pico-block-spacing-horizontal) 0.25rem;
-  background: #fff;
-  border-bottom: 0;
+/* Each route is a collapsible section; the summary is its header */
+article.route > details {
+  margin: 0;
+}
+article.route > details > summary {
+  margin: calc(var(--pico-block-spacing-vertical) * -1) calc(var(--pico-block-spacing-horizontal) * -1);
+  padding: var(--pico-block-spacing-vertical) var(--pico-block-spacing-horizontal);
+  position: relative;
+  padding-right: calc(var(--pico-block-spacing-horizontal) + 2rem);
+  line-height: inherit;
+  color: inherit;
+}
+article.route > details[open] > summary {
+  margin-bottom: 1rem;
+  padding-bottom: 0.25rem;
+}
+article.route > details > summary:hover h3 {
+  text-decoration: underline;
+}
+/* Pico's chevron, larger and in line with the heading */
+article.route > details > summary::after {
+  position: absolute;
+  top: calc(var(--pico-block-spacing-vertical) + 0.2rem);
+  right: var(--pico-block-spacing-horizontal);
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  background-size: 1.5rem auto;
+}
+article.route > details > summary:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  color: inherit;
 }
 article.route h3 {
   font-size: 1.35rem;
@@ -202,8 +230,22 @@ article.route h3 {
   padding-left: 0.75rem;
   border-left: 3px solid var(--route, var(--blue));
 }
-article.route header p:last-child {
+article.route summary > p:last-child {
   margin-bottom: 0;
+}
+/* Realtime flags shown on the header while the section is closed */
+.rt-flags {
+  display: flex;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+}
+.rt-flags:not(:has(> :not([hidden]))),
+details[open] .rt-flags {
+  display: none;
+}
+.rt-flag-alert {
+  font-weight: 700;
+  color: var(--late);
 }
 /* Main map, with inset maps stacked to its right when stops are crowded */
 .route-maps {
