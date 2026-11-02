@@ -248,12 +248,7 @@ details[open] .rt-flags {
   color: var(--late);
 }
 /* Map of all routes above the route sections */
-/* Map beside a column of route links; stacked on phones */
 .overview {
-  display: grid;
-  grid-template-columns: 3fr 2fr;
-  gap: 1rem 1.5rem;
-  align-items: center;
   margin-bottom: 1.5rem;
 }
 .overview-map {
@@ -261,14 +256,6 @@ details[open] .rt-flags {
   border-radius: var(--pico-border-radius);
   overflow: hidden;
   background: var(--grey-band);
-}
-.overview-legend {
-  margin: 0;
-  padding: 0;
-}
-.overview-legend li {
-  list-style: none;
-  margin: 0 0 0.6rem;
 }
 .overview-popup {
   margin: 0;
@@ -649,9 +636,6 @@ body > footer.site-footer {
 }
 
 @media (max-width: 576px) {
-  .overview {
-    grid-template-columns: 1fr;
-  }
   .overview-map {
     height: 24rem;
   }

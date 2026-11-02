@@ -153,19 +153,20 @@ function routesAt(map, point, pad) {
   return [...new Set(map.queryRenderedFeatures(box, { layers: ["overview-lines"] }).map((f) => f.properties.route))];
 }
 
-// Links to these routes, each the route's badge from the legend, for a popup
+// Links to these routes, each the badge from the route card's heading, for a popup
 function routeList(ids) {
   const ul = document.createElement("ul");
   ul.className = "overview-popup";
   for (const id of ids) {
-    const link = document.querySelector(`.overview-legend a[data-route="${CSS.escape(id)}"]`);
-    if (!link) continue;
+    const card = document.querySelector(`article.route[data-route="${CSS.escape(id)}"]`);
+    if (!card) continue;
+    const heading = card.querySelector("summary h3");
     const li = document.createElement("li");
-    li.style.cssText = link.parentElement.style.cssText;
+    li.style.cssText = card.style.cssText;
     const a = document.createElement("a");
-    a.href = link.getAttribute("href");
-    a.title = link.textContent.trim().replace(/\s+/g, " ");
-    a.append(link.querySelector(".badge").cloneNode(true));
+    a.href = `#${card.id}`;
+    a.title = heading.textContent.trim().replace(/\s+/g, " ");
+    a.append(heading.querySelector(".badge").cloneNode(true));
     li.append(a);
     ul.append(li);
   }

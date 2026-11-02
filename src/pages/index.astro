@@ -50,7 +50,7 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
         </p>
         <p><a href={`${base}brochure.pdf`} target="_blank" rel="noopener">Download the printable brochure (PDF)</a> with every route's map and timetable.</p>
 
-        <RoutesOverview routes={routes} />
+        <RoutesOverview />
 
         {routes.map((route) => <RouteCard route={route} note={routeNotes[route.id]} />)}
 
