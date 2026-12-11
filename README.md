@@ -1,164 +1,86 @@
-# GTFS Feed Generator for Columbia County Transportation
+# Columbia County Public Transportation GTFS
 
-This repository generates GTFS (General Transit Feed Specification) data for Columbia County Public Transportation in New York. The system creates standardized transit feed files from Python data structures defining routes, stops, schedules, and trip shapes.
+GTFS feed for [Columbia County Public Transportation](https://publictransportation.columbiacountyny.com/) in New York:
 
-## Overview
+- Hudson-Greenport Shopping Shuttle
+- Hudson-Albany Commuter Shuttle
+- Chatham-Hudson Bus Route
+- Monday Philmont-Greenport Bus
+- Wednesday Ancramdale-Greenport Bus
+- Thursday Livingston-Greenport Bus
 
-The Columbia County Public Transportation system serves various routes including:
-- Shopping loop (SHOPPING)
-- Hudson-Albany connections (HUD_ALB)
-- Hudson-Chatham routes (HUD_CHT)
-- Monday-only service routes (MOND)
-
-For more information about the transit system, visit [CC Public
-Transportation](https://publictransportation.columbiacountyny.com/).
-
-## Installation
-
-1. Clone this repository
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-## Usage
-
-### Generate GTFS Feed
-Create the complete GTFS feed zip file:
-```bash
-python main.py gen-gtfs
-```
-This generates `columbia_county_gtfs.zip` containing all required GTFS files.
-
-### Manage Stops
-
-New stops can be added by adding them to the `stops.txt` file. Use `stops.txt` to edit stop names and locations. Leave the uuid blank and generate it with
-```bash
-python main.py gen-stops
-```
-
-### Generate Route Planning URLs
-Create BRouter URLs for making geojson routes. To change the path of an existing route, re-create the geojson.
-```bash
-python main.py gen-brouter-urls
-```
-
-Make sure to name the geojson file the same as the `shape_id` and place it in
-the `shapes` directory so it can be used.
-
-### Update Stop Positions
-Update stop coordinates from a modified BRouter URL:
-```bash
-python main.py --update-stop-positions --brouter-url "<modified_brouter_url>" --trip-id "<trip_id>"
-```
-
-This command:
-- Extracts coordinates from a modified BRouter URL
-- Maps them back to original stops by sequence order
-- Updates the coordinates in `stops.csv`
-- Reports which stops moved and by how much distance
-- Validates that the number of coordinates matches the trip's stops
-- Automatically extracts and saves nogos (no-go areas) to `nogos.csv`
-
-**Note:** The `trip_id` can be any trip that has the same `shape_id` as the route you're modifying.
-
-### Route Modification Workflow
-
-To modify a route without adding new stops:
-
-1. **Generate BRouter URL for the route:**
-   ```bash
-   python main.py gen-brouter-urls
-   ```
-   Copy the URL for the route you want to modify.
-
-2. **Modify the route in BRouter:**
-   - Open the URL in [BRouter web interface](https://brouter.de/brouter-web/)
-   - Drag stops to adjust the route
-   - Add nogos (no-go areas) using the no-go tool in BRouter to mark areas to avoid
-   - Copy the modified URL from the browser
-
-3. **Update stop positions and save nogos:**
-   ```bash
-   python main.py --update-stop-positions --brouter-url "<modified_url>" --trip-id "<trip_id>"
-   ```
-   This will:
-   - Update stop coordinates based on the new route
-   - Automatically save any nogos from the URL to `nogos.csv`
-   - Generate future BRouter URLs with the saved nogos included
-
-## Project Structure
+The feed is `columbia_county_gtfs.zip`, published at:
 
 ```
-├── main.py                 # CLI entry point
-├── src/
-│   ├── gen_gtfs.py        # Transit data definitions (routes, stops, trips)
-│   ├── gtfs_lib.py        # Utility functions and GTFS enums
-│   └── brouter.py         # BRouter URL utilities
-├── shapes/                # GeoJSON files for route geometries
-│   ├── HUD_ALB_NB.geojson
-│   ├── HUD_ALB_SB.geojson
-│   ├── SHOPPING.geojson
-│   └── ...
-├── stops.csv             # Stop information (name, lat, lon)
-├── nogos.csv             # No-go areas for route planning (shape_id, lat, lon, radius)
-└── columbia_county_gtfs.zip  # Generated GTFS feed
+https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/main/columbia_county_gtfs.zip
 ```
 
-## Data Management
+Apps and live trackers download it from that URL, so keep the file name and location.
 
-### Routes
-Route definitions are stored in `src/gen_gtfs.py` as Python data structures. Each route includes:
-- Route ID and name
-- Route type (bus service)
-- Agency information
+## How to edit the feed
 
-### Stops
-Stop information is managed through:
-- `stops.csv`: Master list with coordinates and names
-- `STOPS` constant in `gen_gtfs.py`: Python data structure for GTFS generation
+1. Open the feed in the editor: [edit.gtfs.zone](https://edit.gtfs.zone/#load=https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/main/columbia_county_gtfs.zip)
+2. Make changes, then export the feed as a ZIP
+3. On GitHub, upload the exported file as `columbia_county_gtfs.zip`, replacing the existing one
 
-#### Create Route Map
-You can use [https://brouter.de/brouter-web/](https://brouter.de/brouter-web/)
-as an intermediary tool to create map of each of the routes. `main.py
-gen-brouter-urls` produces a unique URL for each route, and each route
-version. 
+Every change to the ZIP is checked by the [MobilityData GTFS validator](https://github.com/MobilityData/gtfs-validator). The result is in the repository's Actions tab, and the run fails if the feed has errors.
 
-### Trips and Schedules
-Trip definitions include:
-- Stop sequences with arrival/departure times
-- Service calendars (weekday, weekend, holiday schedules)
-- Route shapes from GeoJSON files
+## Website
 
-### Route Shapes
-Route geometries are stored as GeoJSON LineString files in the `shapes/`
-directory. Each route references a shape_id that corresponds to a `.geojson`
-file.
+The site at https://columbia-county-ny-transit.github.io/gtfs-generator/ is built from `columbia_county_gtfs.zip` with [Astro](https://astro.build) and [Pico CSS](https://picocss.com), and redeploys on every push to `main`.
 
-## GTFS Output
+- From the feed: routes, colors, descriptions, timetables, approximate times (`timepoint=0`), fares, holidays (dates removed from every service in `calendar_dates.txt`, named with [date-holidays](https://github.com/commenthol/date-holidays)), the agency phone and email, operators (`attributions.txt`) and the route maps (`shapes.txt`)
+- Live data: service alerts, bus locations and delays come from https://rt.gtfs.zone/columbia-county/ (GTFS Realtime). To post a notice on the site, publish a service alert there
+- Other text: the home page is `src/pages/index.astro`, the header and footer (Title VI, Transportation Plan) are `src/layouts/Base.astro`, per-route rider notes are `src/lib/notes.js` and the passenger policies page is `src/pages/passenger-policies.astro`
 
-The generated feed includes all standard GTFS files:
-- `agency.txt` - Transit agency information
-- `routes.txt` - Route definitions
-- `stops.txt` - Stop locations and names
-- `trips.txt` - Trip definitions
-- `stop_times.txt` - Stop sequences and schedules
-- `calendar.txt` - Service patterns
-- `calendar_dates.txt` - Service exceptions
-- `feed_info.txt` - Feed metadata
-- `shapes.txt` - Route geometries
+### Printable brochure
 
-## Contributing
+`pnpm build` also prints `dist/brochure.pdf`: three trifolds (Shopping Shuttle; Albany Commuter and Chatham-Hudson; Monday, Wednesday and Thursday buses), each two letter-size landscape pages for double-sided printing. It uses the same feed data as the site. While `pnpm start` is running, the PDF is rendered on request at `/gtfs-generator/brochure.pdf` (this takes a few seconds). The layout is `src/pages/brochure.astro`, `src/components/brochure/` and `src/styles/brochure.css`. `pnpm brochure` reprints it from an existing build.
 
-When modifying transit data:
-1. Update stop definitions in `stops.csv` and run `python main.py gen-stops`
-2. Update route/stop definitions in `src/gen_gtfs.py`
-3. Add/update GeoJSON shape files in `shapes/` directory using `python main.py gen-brouter-urls` as needed
-4. Run `python main.py gen-gtfs` to regenerate the feed
-5. Test the generated GTFS feed with [validators](https://gtfs-validator.mobilitydata.org/)
+It is printed with headless Chrome via puppeteer-core. If Chrome isn't found, set `CHROME_PATH`. The maps load tiles from OpenFreeMap, so the build needs network access. The build warns when a panel's content doesn't fit.
+
+Local development needs pnpm 10.14 or newer. pnpm downloads the Node version set in `package.json` (`devEngines`) on install:
+
+```sh
+pnpm install
+pnpm start
+```
+
+## Fares
+
+Fares use GTFS Fares v2. They follow the 2022 rate sheet (Ed. 1/12/22) unless noted:
+
+- Shopping Shuttle: $1.00 each ride
+- Albany Commuter: cash fares between Hudson, Greenport, Columbiaville, Kinderhook, Valatie and Albany. Each stop belongs to one of those areas in `stop_areas.txt`. Stottville and Schodack are not on the rate sheet and have no fare.
+- Chatham-Hudson: $1.00 per boarding since April 1, 2026 (from the June 2025 brochure)
+- Monday, Wednesday and Thursday buses: $2.00 each way ("Southern County and Philmont Bus Route Fares"). The rate sheet does not name the Thursday bus; it is assumed to be the same.
+
+The 10-trip commuter tickets (Hudson $40, Columbiaville $38, Kinderhook $36 to Albany) are not in the feed.
+
+## Approximations
+
+The Monday, Wednesday and Thursday buses come from "County Bus Routes" on the county website. Times marked `timepoint=0` are estimates from OpenStreetMap drive times (OSRM).
+
+- Monday: all listed times are used. The second "10:20AM - Aldies" (right after CVS/Walgreens at 10:15) looks like a duplicate and is left out. The "City of Hudson Loop" is modelled as Columbia St west to Front St, then Warren St east to 7th St. CVS/Walgreens uses the Fairview Plaza stop. No Price Chopper could be found in Hudson or Greenport, so the "Price Chopper" stop uses the Plaza Diner stop buswhere has at that point in the route.
+- Wednesday: the Ancramdale, Route 22 and Farm Rd pickups come from buswhere's stop locations. The "8:45 to 10:30 drop at Greenport area stores" window is modelled as drop-off only stops at Fairview Plaza, ShopRite and Walmart, timed by drive time from Farm Rd. The 1:15 PM return picks up at Walmart, ShopRite and Fairview Plaza and drops off at the morning stops. Downtown Hillsdale (Routes 22 & 23) is not in the schedule; it is added after Farm Rd with an estimated time, since buswhere's Copake route runs through it on the way to Greenport.
+- Thursday: Livingston Trailer Park is taken to be Livingston Mobile Home Park, 649 County Route 19. Dutch Village is at 440 Route 66. Whittiers (S/R 66) is left out because its location is unknown. The 10:50 return to Greenport Manor also serves Dutch Village.
+- Wednesday and Thursday 10:30 Hudson loop: Hudson AMTRAK, Providence Hall (N 2nd & Columbia), Warren St, Green St, then Fairview Plaza ("Route 9 malls" and the Wednesday lunch stop).
+
+Open questions:
+
+- Where is Whittiers (S/R 66)?
+- Which buses run on holidays? The feed currently removes all service on US federal holidays and Easter.
+- GPS from October 2026 has the Albany Commuter C (AM) southbound running 5 to 13 minutes early and B (PM) southbound 7 to 10 minutes late. The feed keeps the published times.
+
+## Sources
+
+- Shopping Shuttle: brochure effective March 9, 2023
+- Hudson-Albany Commuter Shuttle: brochure effective May 20, 2019. Southbound in Hudson, the feed uses the N 7th & Columbia and N 3rd & Columbia stops; the brochure lists 7th & Warren and 3rd & Warren.
+- Chatham-Hudson: brochure effective June 2025. 5th & Warren and Columbia Memorial Health are not in the brochure, so their times are estimated (`timepoint=0`).
 
 ## Contact
 
-For questions about the transit system, contact Columbia County Public Transportation:
+Columbia County Public Transportation:
+
 - Phone: 518-672-4901
 - Website: [https://publictransportation.columbiacountyny.com](https://publictransportation.columbiacountyny.com)

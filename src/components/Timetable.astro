@@ -1,0 +1,87 @@
+---
+// One schedule (a service day pattern) as stop-by-trip grids, or as a list of legs for day routes
+const { schedule } = Astro.props;
+
+function cellText(cell) {
+  return cell.approx ? `~${cell.text}` : cell.text;
+}
+function cellNote(cell) {
+  if (cell.dropOffOnly) return "drop-off only";
+  if (cell.pickupOnly) return "pick-up only";
+  return "";
+}
+---
+{schedule.layout === "grid" && schedule.tables.map((table) => (
+  <figure class="timetable">
+    {table.title && <figcaption>{table.title}</figcaption>}
+    <div class="table-scroll" tabindex="0">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th scope="col">Stop</th>
+            {table.trips.map((trip, i) => (
+              <th scope="col" data-trip={trip.tripId}>
+                <span class="visually-hidden">Trip {i + 1}</span>
+                {trip.via && <small>via {trip.via}</small>}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr>
+              <th scope="row"><span class="stop-num" aria-hidden="true">{row.num}</span>{row.name}</th>
+              {row.cells.map((cell, i) =>
+                cell ? (
+                  <td
+                    class:list={["time", { approx: cell.approx }]}
+                    data-trip={table.trips[i].tripId}
+                    data-stop={cell.stopId}
+                    data-seq={cell.seq}
+                    data-sched={cell.sched}
+                  >
+                    <span class="sched">{cellText(cell)}</span>
+                    {cellNote(cell) && <small class="note">{cellNote(cell)}</small>}
+                  </td>
+                ) : (
+                  <td class="empty" aria-label="Does not stop">-</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </figure>
+))}
+
+{schedule.layout === "legs" && (
+  <div class="legs">
+    {schedule.legs.map((leg, i) => (
+      <figure class="timetable leg" data-trip={leg.tripId}>
+        <figcaption>{i + 1}. To {leg.name}</figcaption>
+        <div class="table-scroll" tabindex="0">
+        <table class="striped">
+          <tbody>
+            {leg.stops.map((cell) => (
+              <tr>
+                <th scope="row"><span class="stop-num" aria-hidden="true">{cell.num}</span>{cell.name}</th>
+                <td
+                  class:list={["time", { approx: cell.approx }]}
+                  data-trip={leg.tripId}
+                  data-stop={cell.stopId}
+                  data-seq={cell.seq}
+                  data-sched={cell.sched}
+                >
+                  <span class="sched">{cellText(cell)}</span>
+                  {cellNote(cell) && <small class="note">{cellNote(cell)}</small>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+      </figure>
+    ))}
+  </div>
+)}

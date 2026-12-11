@@ -1,0 +1,338 @@
+@page {
+  size: 11in 8.5in;
+  margin: 0;
+}
+
+:root {
+  --blue: #1c4587;
+  --ink: #1b1b1b;
+  --muted: #5a6070;
+  --line: #d3d7de;
+  --band: #f1f3f6;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+html,
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font: 7.6pt/1.3 "Lato", Arial, Helvetica, sans-serif;
+}
+
+/* One printed side, split into three equal panels */
+.sheet {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 11in;
+  height: 8.5in;
+  overflow: hidden;
+  break-after: page;
+}
+.sheet:last-child {
+  break-after: auto;
+}
+.panel {
+  padding: 0.3in 0.27in;
+  overflow: hidden;
+}
+
+h2 {
+  margin: 0.12in 0 0.05in;
+  padding-bottom: 0.02in;
+  border-bottom: 1.2pt solid var(--blue);
+  color: var(--blue);
+  font-size: 10pt;
+  line-height: 1.15;
+}
+.panel > h2:first-child {
+  margin-top: 0;
+}
+h3.days {
+  margin: 0.08in 0 0.03in;
+  color: var(--blue);
+  font-size: 8.6pt;
+}
+p {
+  margin: 0 0 0.05in;
+}
+ul {
+  margin: 0 0 0.05in;
+}
+.small {
+  font-size: 6.8pt;
+}
+.bullets {
+  padding-left: 1.1em;
+}
+.bullets li {
+  margin-bottom: 0.02in;
+}
+
+/* Lists of name and value */
+.fare-list,
+.holiday-list {
+  margin: 0 0 0.04in;
+  padding: 0;
+  list-style: none;
+}
+.fare-list li,
+.holiday-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.1in;
+  padding: 0.015in 0;
+  border-bottom: 0.5pt solid var(--line);
+}
+.fare-list strong {
+  color: var(--blue);
+  white-space: nowrap;
+}
+.holiday-list {
+  font-size: 7pt;
+}
+.holiday-list li span:last-child {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.contact {
+  margin: 0 0 0.04in;
+}
+.contact dt {
+  font-weight: 700;
+  color: var(--blue);
+}
+.contact dd {
+  margin: 0 0 0.05in;
+}
+.attribution {
+  margin-top: 0.08in;
+  color: var(--muted);
+  font-size: 5.6pt;
+}
+
+/* Route header */
+.route-head {
+  margin-bottom: 0.04in;
+}
+.route-name {
+  margin: 0 0 0.03in;
+  padding: 0.04in 0.07in;
+  border: 0;
+  border-radius: 3px;
+  background: var(--route);
+  color: var(--route-text);
+  font-size: 9.6pt;
+}
+.route-service {
+  margin-bottom: 0.02in;
+  color: var(--blue);
+  font-weight: 700;
+}
+.route-desc {
+  margin-bottom: 0.03in;
+}
+.route-note {
+  margin: 0 0 0.04in;
+  padding-left: 0.06in;
+  border-left: 2pt solid var(--route, var(--blue));
+  font-size: 7pt;
+}
+.route-map {
+  margin: 0.04in 0 0.02in;
+  border: 0.5pt solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.route-insets {
+  display: flex;
+  gap: 0.05in;
+  margin-bottom: 0.04in;
+}
+/* Insets beside the main map share its height, below their captions */
+.route-maps.insets-beside.has-insets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.05in;
+}
+.insets-beside .route-insets {
+  margin: 0.04in 0 0.02in;
+}
+.insets-beside .route-inset {
+  display: flex;
+  flex-direction: column;
+}
+.insets-beside .route-inset-map {
+  flex: 1;
+  height: auto;
+}
+.route-insets:empty {
+  display: none;
+}
+.route-inset {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.route-inset figcaption {
+  color: var(--route, var(--blue));
+  font-size: 6pt;
+  font-weight: 700;
+}
+.route-inset-map {
+  height: 0.9in;
+  border: 0.5pt solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+/* Timetables */
+.tt {
+  width: 100%;
+  margin-bottom: 0.06in;
+  border-collapse: collapse;
+  font-size: 6.9pt;
+  line-height: 1.12;
+}
+.tt caption {
+  padding-bottom: 0.02in;
+  color: var(--ink);
+  font-weight: 700;
+  text-align: left;
+}
+.tt th,
+.tt td {
+  padding: 0.014in 0.03in;
+  border-bottom: 0.5pt solid var(--line);
+  vertical-align: top;
+}
+.tt tbody tr:nth-child(odd) > * {
+  background: var(--band);
+}
+.tt thead th {
+  border-bottom: 1pt solid var(--blue);
+  color: var(--muted);
+  font-size: 5.8pt;
+  font-weight: 700;
+  text-align: right;
+  vertical-align: bottom;
+}
+.tt .tt-stop {
+  text-align: left;
+  font-weight: 400;
+}
+.tt .stop-num {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-right: 0.03in;
+  border: 0.75pt solid var(--route, var(--blue));
+  border-radius: 0.7em;
+  background: #fff;
+  color: var(--route, var(--blue));
+  font-size: 5.4pt;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+.tt thead .tt-stop {
+  font-weight: 700;
+}
+.tt .tt-time {
+  white-space: nowrap;
+  text-align: right;
+}
+.tt .pm {
+  font-weight: 700;
+}
+.tt .tt-empty {
+  color: var(--line);
+  text-align: center;
+}
+.tt sup {
+  line-height: 0;
+  font-size: 5pt;
+  color: var(--muted);
+  margin-left: 1px;
+}
+.tt-leg {
+  margin-bottom: 0.04in;
+}
+.tt-leg th,
+.tt-leg td {
+  padding-block: 0.008in;
+}
+.legend {
+  margin-top: 0.04in;
+  color: var(--muted);
+  font-size: 6.4pt;
+}
+
+/* Cover */
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.logo {
+  width: 2.2in;
+  height: auto;
+  margin-top: 0.1in;
+}
+.cover-kicker {
+  margin: 0.18in 0 0.08in;
+  color: var(--muted);
+  font-size: 8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.cover-routes {
+  width: 100%;
+  margin: 0 0 0.1in;
+  padding: 0;
+  list-style: none;
+}
+.cover-routes li {
+  margin-bottom: 0.07in;
+  padding: 0.07in 0.1in;
+  border-left: 5pt solid var(--route);
+  background: var(--band);
+  text-align: left;
+}
+.cover-routes strong {
+  display: block;
+  font-size: 11pt;
+  line-height: 1.2;
+}
+.cover-routes span {
+  color: var(--blue);
+  font-weight: 700;
+}
+.cover-call {
+  margin: 0.08in 0 0;
+  font-size: 8pt;
+}
+.phone {
+  margin: 0 0 0.08in;
+  color: var(--blue);
+  font-size: 22pt;
+  font-weight: 700;
+}
+.web {
+  font-size: 7.6pt;
+}
+.web strong {
+  color: var(--blue);
+}
+.updated {
+  margin-top: auto;
+  color: var(--muted);
+  font-size: 6.4pt;
+}

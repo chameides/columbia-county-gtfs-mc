@@ -1,0 +1,88 @@
+---
+import "@picocss/pico/css/pico.min.css";
+import "@fontsource/lato/400.css";
+import "@fontsource/lato/700.css";
+import "../styles/site.css";
+import { loadFeed } from "../lib/gtfs.js";
+
+const { title, description } = Astro.props;
+const { agency } = loadFeed();
+const drive = (id) => `https://drive.google.com/file/d/${id}/view`;
+const feedUrl = "https://raw.githubusercontent.com/columbia-county-ny-transit/gtfs-generator/main/columbia_county_gtfs.zip";
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+// The site name is the page heading on the home page only
+const Name = Astro.url.pathname.replace(/\/?$/, "/") === base ? "h1" : "p";
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="icon" href={`${base}favicon.ico`} sizes="32x32">
+  <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml">
+  <link rel="apple-touch-icon" href={`${base}apple-touch-icon.png`}>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <a href={base} class="brand">
+        <img src={`${base}logo.svg`} alt="" width="211" height="188">
+        <Name class="brand-name">Columbia County Public Transportation</Name>
+      </a>
+    </div>
+  </header>
+
+  <slot />
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <section>
+          <h2>Title VI</h2>
+          <p>
+            Title VI of the Civil Rights Act of 1964 prohibits discrimination on the basis of race, color, or national origin in
+            programs and activities receiving federal financial assistance. The Columbia County Department of Public
+            Transportation is committed to ensuring that no person on the basis of race, color, or national origin will be
+            subjected to discrimination in the level and quality of transportation services as protected by Title VI of the
+            Civil Rights Act of 1964. If you believe that you have been subjected to discrimination under Title VI, you may file
+            a complaint.
+          </p>
+          <ul>
+            <li><a href={drive("1sJMUzfDOj8SGOLeZ25OD-XBCyBDdLP2a")} target="_blank" rel="noopener">Title VI Notice to the Public</a></li>
+            <li><a href={drive("1S8sZa7z1NjU71Wac-SwXSaymnFPMx22t")} target="_blank" rel="noopener">Columbia County Title VI Plan (3.1.24)</a></li>
+            <li><a href={drive("1_hVJI_AjQ4bheeYBduD2v4YnaBBpn2nz")} target="_blank" rel="noopener">Procedure to file a complaint</a></li>
+            <li><a href={drive("1krVBXrnHS11SKRYft1z1wR1ekebuctOt")} target="_blank" rel="noopener">Title VI Complaint Form</a></li>
+          </ul>
+          <p>
+            You may also file a complaint with the Federal Transit Administration:
+          </p>
+          <address>
+            Office of Civil Rights<br>
+            Attention: Title VI Program Coordinator<br>
+            East Building, 5th Floor - TCR<br>
+            1200 New Jersey Ave., SE<br>
+            Washington, DC 20590
+          </address>
+        </section>
+        <section>
+          <h2>Transportation Plan</h2>
+          <p>
+            The <a href={drive("1ZO02CMfoCDqFBDE8mEyJOQ7WehxuryE4")} target="_blank" rel="noopener">2023 Columbia County Transportation Plan</a>
+            was adopted by the Columbia County Board of Supervisors per Resolution #471-2023 (12.13.23). The plan documents existing
+            transportation services and notes that residents use these services to get to work, education, healthcare,
+            recreation and shopping, and government services.
+          </p>
+        </section>
+      </div>
+      <p class="footer-meta">
+        <small>
+          Schedules on this site come from the <a href={feedUrl}>GTFS feed</a>.
+          Official site: <a href={agency.agency_url}>publictransportation.columbiacountyny.com</a>
+        </small>
+      </p>
+    </div>
+  </footer>
+</body>
+</html>

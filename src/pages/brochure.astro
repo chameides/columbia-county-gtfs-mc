@@ -1,0 +1,225 @@
+---
+// Printable trifolds (two 11x8.5 sides each), printed to brochure.pdf by scripts/brochure-pdf.js
+import "@fontsource/lato/400.css";
+import "@fontsource/lato/700.css";
+import "../styles/brochure.css";
+import BrochureTimetable from "../components/BrochureTimetable.astro";
+import Cover from "../components/brochure/Cover.astro";
+import Info from "../components/brochure/Info.astro";
+import Back from "../components/brochure/Back.astro";
+import RouteHead from "../components/brochure/RouteHead.astro";
+import { loadFeed } from "../lib/gtfs.js";
+import { routeNotes } from "../lib/notes.js";
+
+const feed = loadFeed();
+const route = (id) => feed.routes.find((r) => r.id === id);
+const shopping = route("Shopping");
+const albany = route("Albany-Commuter");
+const chatham = route("Chatham-Hudson");
+const county = ["Philmont", "Ancramdale", "Livingston"].map(route).filter(Boolean);
+const albanyFares = feed.networks.find((n) => n.fares?.pairs.length);
+const propark = feed.attributions.find((a) => a.attribution_id === "PROPARK");
+const siteUrl = `${Astro.site.host}${import.meta.env.BASE_URL}`.replace(/\/$/, "");
+const [weekday, saturday, ...otherDays] = shopping?.schedules ?? [];
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <title>Columbia County Public Transportation brochure</title>
+</head>
+<body>
+
+{shopping && (
+  <>
+    <div class="sheet">
+      <Info feed={feed} siteUrl={siteUrl} />
+      <Back feed={feed} />
+      <Cover feed={feed} routes={[shopping]} siteUrl={siteUrl} />
+    </div>
+    <div class="sheet">
+      <section class="panel">
+        <RouteHead route={shopping} note={routeNotes[shopping.id]} mapHeight="2in" />
+        {propark && (
+          <p class="route-note" style={`--route: ${shopping.color}`}>
+            ProPark Mobility runs the extended hours (after 2:55 PM and Sunday): {propark.attribution_phone}
+          </p>
+        )}
+        {otherDays.map((s) => (
+          <>
+            <h3 class="days">{s.label}</h3>
+            {s.tables.map((t) => <BrochureTimetable color={shopping.color} table={t} caption={t.title} />)}
+          </>
+        ))}
+      </section>
+      <section class="panel">
+        <h3 class="days">{weekday.label}</h3>
+        {weekday.tables.map((t) => <BrochureTimetable color={shopping.color} table={t} caption={t.title} />)}
+      </section>
+      <section class="panel">
+        {saturday && (
+          <>
+            <h3 class="days">{saturday.label}</h3>
+            {saturday.tables.map((t) => <BrochureTimetable color={shopping.color} table={t} caption={t.title} />)}
+          </>
+        )}
+        <p class="legend">PM times in bold. Times are approximate.</p>
+      </section>
+    </div>
+  </>
+)}
+
+{albany && chatham && (
+  <>
+    <div class="sheet">
+      <Info feed={feed} siteUrl={siteUrl} />
+      <Back feed={feed} />
+      <Cover feed={feed} routes={[albany, chatham]} siteUrl={siteUrl} />
+    </div>
+    <div class="sheet">
+      <section class="panel">
+        <RouteHead route={albany} note={routeNotes[albany.id]} />
+        {albany.schedules.map((s) => (
+          <>
+            <h3 class="days">{s.label}</h3>
+            <BrochureTimetable color={albany.color} table={s.tables[0]} caption={s.tables[0].title} />
+          </>
+        ))}
+      </section>
+      <section class="panel">
+        {albany.schedules.map((s) => s.tables.slice(1).map((t) => <BrochureTimetable color={albany.color} table={t} caption={t.title} />))}
+        {albanyFares && (
+          <>
+            <h3 class="days">Albany Commuter fares (one way)</h3>
+            <table class="tt fare-table">
+              <tbody>
+                {albanyFares.fares.pairs.map((p) => (
+                  <tr><th scope="row" class="tt-stop">{p.from} - {p.to}</th><td class="tt-time">{p.amount}</td></tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="small">
+              <strong>10-trip tickets:</strong> Hudson to Albany $40.00, Columbiaville to Albany $38.00, Kinderhook to Albany $36.00
+            </p>
+          </>
+        )}
+      </section>
+      <section class="panel">
+        <RouteHead route={chatham} note={routeNotes[chatham.id]} />
+        {chatham.schedules.map((s) => (
+          <>
+            <h3 class="days">{s.label}</h3>
+            {s.tables.map((t) => <BrochureTimetable color={chatham.color} table={t} caption={t.title} />)}
+          </>
+        ))}
+        <p class="legend">PM times in bold. ~ Approximate time.</p>
+      </section>
+    </div>
+  </>
+)}
+
+{county.length > 0 && (
+  <>
+    <div class="sheet">
+      <Info feed={feed} siteUrl={siteUrl} />
+      <Back feed={feed} />
+      <Cover feed={feed} routes={county} siteUrl={siteUrl} />
+    </div>
+    <div class="sheet">
+      {county.map((r, i) => (
+        <section class="panel">
+          <RouteHead route={r} note={routeNotes[r.id]} mapHeight="0.95in" insets="beside" />
+          {r.schedules.map((s) =>
+            s.layout === "legs"
+              ? s.legs.map((leg, n) => <BrochureTimetable color={r.color} leg={leg} caption={`${n + 1}. To ${leg.name}`} />)
+              : s.tables.map((t) => <BrochureTimetable color={r.color} table={t} caption={t.title} />),
+          )}
+          {i === county.length - 1 && (
+            <p class="legend">PM times in bold. ~ Approximate time. D: drop-off only. P: pick-up only.</p>
+          )}
+        </section>
+      ))}
+    </div>
+  </>
+)}
+
+<script>
+  import * as maplibregl from "maplibre-gl";
+  import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  import {
+    STYLE,
+    addRouteLayers,
+    allCoords,
+    buildInsets,
+    findClusters,
+    markClusters,
+    routeBounds,
+  } from "../scripts/route-layers.js";
+
+  // Static route maps with insets for crowded stops; window.mapsReady resolves once every map has rendered
+  maplibregl.setWorkerUrl(workerUrl);
+
+  const SIZE = { radius: 4.6, stroke: 1, text: 6, line: 2.6, casing: 5 };
+  const STATIC = {
+    interactive: false,
+    attributionControl: false,
+    fadeDuration: 0,
+    pixelRatio: 4,
+    canvasContextAttributes: { preserveDrawingBuffer: true },
+  };
+
+  // Resolves on the map's next event of this type, or on an error
+  const next = (map, type) => new Promise((resolve) => (map.once(type, resolve), map.once("error", resolve)));
+
+  // Keeps only village, town and city labels from the basemap
+  function stripLabels(map) {
+    const keep = new Set(["label_village", "label_town", "label_city", "label_city_capital"]);
+    for (const layer of map.getStyle().layers) {
+      if (layer.type !== "symbol") continue;
+      if (keep.has(layer.id)) map.setLayoutProperty(layer.id, "text-size", 8);
+      else map.removeLayer(layer.id);
+    }
+  }
+
+  async function initMap(container) {
+    const { color, geojson } = JSON.parse(container.dataset.map);
+    const map = new maplibregl.Map({
+      container,
+      style: STYLE,
+      bounds: routeBounds(maplibregl, allCoords(geojson)),
+      fitBoundsOptions: { padding: 16 },
+      ...STATIC,
+    });
+    await next(map, "load");
+    try {
+      stripLabels(map);
+      addRouteLayers(map, geojson, color, SIZE);
+    } catch {
+      return;
+    }
+    await next(map, "idle");
+
+    const clusters = findClusters(map, geojson, SIZE.radius);
+    if (!clusters.length) return;
+    // Insets beside the map narrow it, so it refits before the cluster areas are outlined
+    container.parentElement.classList.add("has-insets");
+    map.resize();
+    map.fitBounds(routeBounds(maplibregl, allCoords(geojson)), { padding: 16, duration: 0 });
+    markClusters(map, geojson, clusters, SIZE.radius);
+    const insets = buildInsets(maplibregl, container.parentElement.querySelector(".route-insets"), {
+      geojson,
+      color,
+      size: SIZE,
+      clusters,
+      mapOptions: STATIC,
+      prepare: stripLabels,
+    });
+    await Promise.all([next(map, "idle"), ...insets]);
+  }
+
+  window.mapsReady = Promise.all([...document.querySelectorAll(".route-map[data-map]")].map(initMap));
+</script>
+</body>
+</html>

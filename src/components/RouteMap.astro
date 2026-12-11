@@ -1,0 +1,10 @@
+---
+// Map container plus the route's GeoJSON and realtime lookup data, read by map.js and realtime.js
+const { route } = Astro.props;
+const data = JSON.stringify({ color: route.color, geojson: route.geojson, rt: route.rt }).replaceAll("<", "\\u003c");
+---
+<div class="route-maps">
+  <div class="route-map" role="region" aria-label={`Map of the ${route.name}`}></div>
+  <div class="route-insets"></div>
+</div>
+<script type="application/json" class="route-data" set:html={data}></script>
