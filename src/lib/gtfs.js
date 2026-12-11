@@ -327,10 +327,25 @@ export function loadFeed() {
       name: holidayName(date),
     }));
 
+  // Operators: "Name (detail)" split apart, attribution_address lines split on "; "
+  const operators = (feed.attributions ?? [])
+    .filter((a) => a.is_operator === "1")
+    .map((a) => {
+      const [, name, detail] = a.organization_name.match(/^(.*?)(?: \((.*)\))?$/);
+      return {
+        id: a.attribution_id,
+        name,
+        detail,
+        phone: a.attribution_phone,
+        address: (a.attribution_address ?? "").split(";").map((l) => l.trim()).filter(Boolean),
+      };
+    });
+
   return {
     today: formatDate(today, { month: "long", day: "numeric", year: "numeric" }),
     agency: feed.agency[0],
     attributions: feed.attributions ?? [],
+    operators,
     routes,
     holidays: holidayDates,
     networks: (feed.networks ?? []).map((n) => ({

@@ -1,23 +1,17 @@
 ---
 // Back panel: contacts, other services and the Title VI notice
 const { feed } = Astro.props;
-const { agency, attributions } = feed;
-const johnston = attributions.find((a) => a.attribution_id === "JOHNSTON");
-const propark = attributions.find((a) => a.attribution_id === "PROPARK");
+const { agency, operators } = feed;
 ---
 <section class="panel">
   <h2>Contact</h2>
   <dl class="contact">
     <dt>{agency.agency_name}</dt>
     <dd>{agency.agency_phone}<br>{agency.agency_email}</dd>
-    {johnston && <>
-      <dt>{johnston.organization_name}, operator</dt>
-      <dd>{johnston.attribution_phone}<br>PO Box 867, 165 Main Street, Philmont, NY 12565</dd>
-    </>}
-    {propark && <>
-      <dt>ProPark Mobility, Shopping Shuttle extended hours</dt>
-      <dd>{propark.attribution_phone}<br>PO Box 635, Hudson, NY 12534</dd>
-    </>}
+    {operators.map((o) => <>
+      <dt>{o.name}, {o.detail ?? "operator"}</dt>
+      <dd>{o.phone}{o.address.map((line) => <><br>{line}</>)}</dd>
+    </>)}
   </dl>
 
   <h2>Other services</h2>

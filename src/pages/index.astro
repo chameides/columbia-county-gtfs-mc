@@ -5,26 +5,10 @@ import RoutesOverview from "../components/RoutesOverview.astro";
 import { loadFeed } from "../lib/gtfs.js";
 import { routeNotes } from "../lib/notes.js";
 
-const { agency, routes, holidays, networks, attributions } = loadFeed();
+const { agency, routes, holidays, networks, attributions, operators } = loadFeed();
 const tel = (phone) => `tel:+1${phone.replace(/\D/g, "")}`;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-// Mailing addresses per attribution_id
-const addresses = {
-  JOHNSTON: ["PO Box 867", "165 Main Street", "Philmont, NY 12565"],
-  PROPARK: ["PO Box 635", "Hudson, NY 12534"],
-};
-const operators = attributions
-  .filter((a) => a.is_operator === "1")
-  .map((a) => {
-    const [, name, detail] = a.organization_name.match(/^(.*?)(?: \((.*)\))?$/);
-    return {
-      name,
-      role: detail ? `Operator for ${detail}` : "Operator of Columbia County Public Transportation routes",
-      phone: a.attribution_phone,
-      address: addresses[a.attribution_id] ?? [],
-    };
-  });
 const propark = attributions.find((a) => a.attribution_id === "PROPARK");
 ---
 <Base
@@ -217,7 +201,7 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
           {operators.map((o) => (
             <article>
               <h3>{o.name}</h3>
-              <p>{o.role}</p>
+              <p>{o.detail ? `Operator for ${o.detail}` : "Operator of Columbia County Public Transportation routes"}</p>
               <p>
                 {o.phone && <a href={tel(o.phone)}>{o.phone}</a>}
                 {o.address.map((line) => <><br>{line}</>)}

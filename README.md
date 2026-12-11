@@ -29,7 +29,7 @@ Every change to the ZIP is checked by the [MobilityData GTFS validator](https://
 
 The site at https://columbia-county-ny-transit.github.io/gtfs-generator/ is built from `columbia_county_gtfs.zip` with [Astro](https://astro.build) and [Pico CSS](https://picocss.com), and redeploys on every push to `main`.
 
-- From the feed: routes, colors, descriptions, timetables, approximate times (`timepoint=0`), fares, holidays (dates removed from every service in `calendar_dates.txt`, named with [date-holidays](https://github.com/commenthol/date-holidays)), the agency phone and email, operators (`attributions.txt`) and the route maps (`shapes.txt`)
+- From the feed: routes, colors, descriptions, timetables, approximate times (`timepoint=0`), fares, holidays (dates removed from every service in `calendar_dates.txt`, named with [date-holidays](https://github.com/commenthol/date-holidays)), the agency phone and email, operators and their mailing addresses (`attributions.txt`, with the non-standard `attribution_address` column, lines separated by `; `) and the route maps (`shapes.txt`)
 - Live data: service alerts, bus locations and delays come from https://rt.gtfs.zone/columbia-county/ (GTFS Realtime). To post a notice on the site, publish a service alert there
 - Other text: the home page is `src/pages/index.astro`, the header and footer (Title VI, Transportation Plan) are `src/layouts/Base.astro`, per-route rider notes are `src/lib/notes.js` and the passenger policies page is `src/pages/passenger-policies.astro`
 
