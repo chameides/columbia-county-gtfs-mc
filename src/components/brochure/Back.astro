@@ -11,7 +11,7 @@ const propark = attributions.find((a) => a.attribution_id === "PROPARK");
     <dt>{agency.agency_name}</dt>
     <dd>{agency.agency_phone}<br>{agency.agency_email}</dd>
     {johnston && <>
-      <dt>Johnston Transportation, operator</dt>
+      <dt>{johnston.organization_name}, operator</dt>
       <dd>{johnston.attribution_phone}<br>PO Box 867, 165 Main Street, Philmont, NY 12565</dd>
     </>}
     {propark && <>
